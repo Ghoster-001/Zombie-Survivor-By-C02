@@ -1,0 +1,148 @@
+// ===== V0.87 : calendrier de l'Avent (1er → 25 décembre) + skin exclusif GARDIEN DE NOËL =====
+// Une case par jour, ouvrable à partir de son jour et jusqu'au 25 décembre (rattrapage possible).
+// Skin exclusif : 3 cases ouvertes minimum, réclamable à partir du 25 décembre 2026.
+const ADV_YEAR=2026,ADV_SKIN='noel26',ADV_MIN=3;
+const ADV_R=[                                                            // cadeau de chaque jour (index 0 = 1er décembre)
+  {t:'money',v:100},{t:'xp',v:100},{t:'money',v:150},{t:'spin'},{t:'money',v:200},
+  {t:'xp',v:150},{t:'money',v:250},{t:'spin'},{t:'money',v:300},{t:'xp',v:200},
+  {t:'money',v:350},{t:'gold'},{t:'money',v:400},{t:'xp',v:250},{t:'spin'},
+  {t:'money',v:450},{t:'xp',v:300},{t:'money',v:500},{t:'spin'},{t:'money',v:600},
+  {t:'xp',v:400},{t:'gold'},{t:'money',v:800},{t:'money',v:1500},{t:'money',v:2500}];
+const ADV={off:0,fake:null,pop:null,popT:0,sel:0,msg:'',msgT:0,synced:false};
+const advRName=r=>r.t==='money'?'$'+r.v:r.t==='xp'?'+'+r.v+' XP':r.t==='spin'?'TIRAGE':'BOOST OR';
+const advRText=r=>r.t==='money'?'+$'+r.v+' ajoutés à ta banque':r.t==='xp'?'+'+r.v+' XP de niveau de jeu':r.t==='spin'?'Un tirage gratuit de la roulette du jour':'Un boost doré pour ta prochaine partie (niveau +2)';
+
+// Heure du serveur (en ligne) : empêche d'ouvrir les cases à l'avance en avançant l'horloge de l'appareil
+function advSync(){
+  if(ADV.synced||!/^https?:/.test(location.protocol)||typeof fetch!=='function') return;
+  ADV.synced=true;
+  try{fetch(location.pathname,{method:'HEAD',cache:'no-store'}).then(r=>{const d=Date.parse(r.headers.get('date')||'');if(d&&isFinite(d)){const o=d-Date.now();ADV.off=Math.abs(o)>6e5?o:0}}).catch(()=>{})}catch(e){}
+}
+function advDate(){                                                      // date de référence {y,m,d}
+  if(ADV.fake&&(location.protocol==='file:'||/^(localhost|127\.)/.test(location.hostname))) return ADV.fake;
+  let ts=Date.now()+ADV.off;const a=save.adv;
+  if(a&&a.seen&&ts<a.seen-216e5) ts=a.seen;                               // horloge reculée : on garde la dernière date vue
+  const d=new Date(ts);return{y:d.getFullYear(),m:d.getMonth()+1,d:d.getDate()};
+}
+const advDayNum=t=>t.y*10000+t.m*100+t.d;
+function advPhase(t){                                                    // 'wait' (avant le 1er déc.) · 'open' (1 → 25 déc.) · 'over' (après le 25)
+  t=t||advDate();
+  if(t.y<ADV_YEAR||t.m<12) return 'wait';
+  return t.d<=25?'open':'over';
+}
+function advRoll(){                                                      // nouvelle année : le calendrier repart de zéro
+  const t=advDate(),a=save.adv;if(advPhase(t)==='open'&&a.y!==t.y){a.y=t.y;a.o={}}
+}
+const advCount=()=>Object.keys(save.adv.o||{}).length;
+const advSkinIdx=()=>OUTFITS.findIndex(o=>o.id===ADV_SKIN);
+const advSkinOwned=()=>!!save.skinsOwned[ADV_SKIN];
+function advSkinReady(t){t=t||advDate();return t.y>ADV_YEAR||(t.y===ADV_YEAR&&t.m===12&&t.d>=25)}
+const advSkinOK=()=>save.adv.y===ADV_YEAR&&advCount()>=ADV_MIN;
+function advCanOpen(day){const t=advDate();return advPhase(t)==='open'&&day>=1&&day<=25&&day<=t.d&&!save.adv.o[day]}
+function advNotif(){                                                     // pastille rouge dans le menu : une case à ouvrir ou le skin à réclamer
+  try{const t=advDate();if(advPhase(t)==='open'){for(let d=1;d<=t.d&&d<=25;d++) if(!save.adv.o[d]) return true}
+    return advSkinReady(t)&&advSkinOK()&&!advSkinOwned()}catch(e){return false}
+}
+const advVisible=()=>{try{const t=advDate();return (t.y>=ADV_YEAR&&t.m===12)||advNotif()}catch(e){return false}};
+
+function advPop(title,sub,col){ADV.pop={title,sub,col:col||'#ffd45a'};ADV.popT=0}
+function advOpen(day){
+  if(!advCanOpen(day)){
+    const t=advDate();ADV.msg=advPhase(t)==='wait'?'Le calendrier ouvre le 1er décembre':save.adv.o[day]?'Case déjà ouverte':advPhase(t)==='over'?'Le calendrier est terminé':'Pas encore : cette case s\'ouvre le '+day+' décembre';
+    ADV.msgT=140;sfx('hurt');return}
+  advRoll();const r=ADV_R[day-1],t=advDate();let txt=advRText(r);
+  if(r.t==='money') save.bank+=r.v;
+  else if(r.t==='xp') save.xp+=r.v;
+  else if(r.t==='spin') save.daily.last=0;
+  else{                                                                  // boost doré : seulement si aucun boost du jour n'attend, sinon l'équivalent en argent
+    const ids=BKEYS();
+    if(!save.daily.pend&&ids.length){const id=ids[Math.floor(Math.random()*ids.length)];save.daily.pend={id,gold:true};txt='Boost doré du jour : '+id.toUpperCase()+' (niveau +2 à ta prochaine partie)'}
+    else{save.bank+=300;txt='+$300 (un boost du jour attend déjà)'}
+  }
+  save.adv.o[day]=t.d;save.adv.seen=Math.max(save.adv.seen|0,Date.now());
+  persist();sfx('buy');
+  advPop('CASE '+day+' OUVERTE',advRName(r)+'  ·  '+txt);
+}
+function advClaimSkin(){
+  const t=advDate(),i=advSkinIdx();
+  if(advSkinOwned()){const L=save.look;L.outfit=i;L.top=L.pants=L.hat=L.shoes=null;prevO=-1;persist();sfx('click');ADV.msg='Gardien de Noël équipé !';ADV.msgT=140;return}
+  if(!advSkinReady(t)){ADV.msg='Le skin se réclame à partir du 25 décembre';ADV.msgT=140;sfx('hurt');return}
+  if(!advSkinOK()){ADV.msg='Il fallait ouvrir '+ADV_MIN+' cases minimum : rendez-vous l\'année prochaine';ADV.msgT=180;sfx('hurt');return}
+  save.skinsOwned[ADV_SKIN]=true;const L=save.look;L.outfit=i;L.top=L.pants=L.hat=L.shoes=null;prevO=-1;persist();sfx('buy');
+  advPop('SKIN EXCLUSIF DÉBLOQUÉ','GARDIEN DE NOËL 2026  ·  équipé dans PERSONNALISATION › FÊTES','#9fd8ff');
+}
+
+// ----- écran du calendrier -----
+function advDoor(x,y,w,h,day){
+  const t=advDate(),open=!!save.adv.o[day],can=advCanOpen(day),today=advPhase(t)==='open'&&t.d===day,r=ADV_R[day-1];
+  const hot=mouse.x>=x&&mouse.x<=x+w&&mouse.y>=y&&mouse.y<=y+h,pu=.5+.5*Math.sin(tick*.12);
+  menuRects.push({x,y,w,h,act:()=>{ADV.sel=day;advOpen(day)}});
+  const base=day%2?'#7a1a1c':'#1f5a34';
+  if(open) panel(x,y,w,h,{top:'#1c2a1c',bot:'#0e160e',edge:'#4f7d3a',norivets:true});
+  else if(can) panel(x,y,w,h,{top:hot?shade(base,.2):base,bot:shade(base,-.4),edge:today?'#ffd45a':hot?'#ff8a5a':'#a8553a',norivets:true});
+  else panel(x,y,w,h,{top:'#26211e',bot:'#14100e',edge:'#3a2e26',norivets:true});
+  if(today&&!open){ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle='rgba(255,212,90,'+(.25+.35*pu).toFixed(2)+')';ctx.lineWidth=3;ctx.strokeRect(x-1,y-1,w+2,h+2);ctx.restore()}
+  if(!open&&can){                                                        // ruban doré et nœud
+    ctx.fillStyle='#e0b030';ctx.fillRect(x+w/2-5,y+2,10,h-4);ctx.fillRect(x+2,y+h/2-4,w-4,8);
+    ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(x+w/2-5,y+2,3,h-4);
+    ctx.fillStyle='#ffd45a';ctx.beginPath();ctx.ellipse(x+w/2-8,y+7,8,5,-.5,0,7);ctx.ellipse(x+w/2+8,y+7,8,5,.5,0,7);ctx.fill();ctx.fillStyle='#b8860b';ctx.beginPath();ctx.arc(x+w/2,y+8,3.5,0,7);ctx.fill()}
+  ctx.textAlign='center';
+  if(open){ctx.fillStyle='#9fd18a';ctx.font='700 13px '+FONT;ctx.fillText('JOUR '+day,x+w/2,y+19);
+    ctx.fillStyle='#f2efe8';ctx.font='700 '+(advRName(r).length>7?15:20)+'px '+FONT;ctx.fillText(advRName(r),x+w/2,y+h/2+12,w-10);
+    ctx.fillStyle='#9fd18a';ctx.font='700 14px '+FONT;ctx.fillText('✓',x+w-12,y+17)}
+  else{
+    const lock=!can;ctx.fillStyle=lock?'#6b625b':'#fff';ctx.strokeStyle='#000';ctx.lineWidth=4;ctx.font='700 30px '+TITLE;
+    if(!lock){ctx.strokeText(day,x+w/2,y+h/2+16);ctx.fillText(day,x+w/2,y+h/2+16)}
+    else{ctx.fillText(day,x+w/2,y+h/2+4);ctx.fillStyle='#4a4038';ctx.fillRect(x+w/2-7,y+h-24,14,10);ctx.strokeStyle='#4a4038';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(x+w/2,y+h-24,5,Math.PI,0);ctx.stroke()}}
+  ctx.textAlign='left';
+}
+function drawAdvent(){
+  advRoll();advSync();
+  const t=advDate(),ph=advPhase(t),L=save.look,n=advCount(),i=advSkinIdx();
+  ctx.fillStyle='#000000d8';ctx.fillRect(0,0,W,H);ctx.textAlign='left';barbed(0,W,12,.8);
+  ctx.fillStyle='#000';ctx.font='400 38px '+TITLE;ctx.fillText('CALENDRIER DE L\'AVENT',43,61);ctx.fillStyle='#e9e1d0';ctx.fillText('CALENDRIER DE L\'AVENT',40,58);ctx.fillStyle='#7a2c1c';ctx.fillRect(40,66,200,3);
+  ctx.textAlign='right';ctx.fillStyle='#e0a526';ctx.font='700 22px '+FONT;ctx.fillText('$'+save.bank,W-40,50);ctx.textAlign='left';
+  ctx.fillStyle='#b9b1a6';ctx.font='500 15px '+FONT;
+  ctx.fillText(ph==='open'?'Aujourd\'hui : '+t.d+' décembre  ·  '+n+' case'+(n>1?'s':'')+' ouverte'+(n>1?'s':'')+' sur 25  ·  les cases manquées restent ouvrables jusqu\'au 25':ph==='wait'?'Le calendrier ouvre le 1er décembre.':'Le calendrier est terminé : '+n+' case'+(n>1?'s':'')+' ouverte'+(n>1?'s':'')+' sur 25.',40,86,620);
+  const gw=104,gh=62,gx=40,gy=98,pad=8;
+  for(let d=1;d<=25;d++){const c=(d-1)%5,r=Math.floor((d-1)/5);advDoor(gx+c*(gw+pad),gy+r*(gh+pad),gw,gh,d)}
+  // vitrine du skin exclusif
+  const px=612,py=88,pw=308,ph2=374,own=advSkinOwned();
+  panel(px,py,pw,ph2,{grunge:.8,norivets:true,edge:own?'#9fd8ff':'#4a3a2e'});
+  const g=ctx.createRadialGradient(px+pw/2,py+200,10,px+pw/2,py+200,170);g.addColorStop(0,'rgba(120,200,255,.28)');g.addColorStop(1,'rgba(120,200,255,0)');ctx.fillStyle=g;ctx.fillRect(px+1,py+1,pw-2,ph2-2);
+  ctx.fillStyle='#9fd8ff';ctx.font='700 14px '+FONT;ctx.textAlign='center';ctx.fillText('SKIN EXCLUSIF  ·  AVENT 2026',px+pw/2,py+22);
+  ctx.fillStyle='#f2efe8';ctx.font='400 26px '+TITLE;ctx.fillText(L.sex==='f'?'GARDIENNE DE NOËL':'GARDIEN DE NOËL',px+pw/2,py+50,pw-20);
+  ctx.save();ctx.beginPath();ctx.rect(px+2,py+56,pw-4,214);ctx.clip();
+  {const kp=prevO,k0=[L.outfit,L.top,L.pants,L.hat,L.shoes];prevO=i;L.outfit=i;L.top=L.pants=L.hat=L.shoes=null;
+   menuP.x=px+pw/2;menuP.y=GROUND;menuP.face=1;menuP.aim=.04;menuP.w=MENU_GUN;menuP.cd=0;menuP.swing=0;menuP.step=0;menuP.muz0=menuP.muz1=0;
+   ctx.translate(px+pw/2,py+262);ctx.scale(1.9,1.9);ctx.translate(-(px+pw/2),-GROUND);drawSoldier(menuP);
+   prevO=kp;[L.outfit,L.top,L.pants,L.hat,L.shoes]=k0}
+  ctx.restore();
+  ctx.fillStyle='#d8d2c8';ctx.font='500 14px '+FONT;ctx.textAlign='center';
+  const ok=advSkinOK();
+  if(own) ctx.fillText('Débloqué : il est à toi pour toujours.',px+pw/2,py+290,pw-20);
+  else{ctx.fillText('Ouvre au moins '+ADV_MIN+' cases avant le 25 décembre',px+pw/2,py+286,pw-20);
+    for(let k=0;k<ADV_MIN;k++){const cx=px+pw/2+(k-(ADV_MIN-1)/2)*34;ctx.fillStyle=k<n?'#ffd45a':'#2a2522';ctx.strokeStyle=k<n?'#fff3b8':'#4a3a2e';ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,py+304,10,0,7);ctx.fill();ctx.stroke();
+      if(k<n){ctx.fillStyle='#5a3a00';ctx.font='700 13px '+FONT;ctx.fillText('✓',cx,py+309)}}}
+  let lab,act=advClaimSkin,dim=false,sub='';
+  if(own){lab=L.outfit===i?'ÉQUIPÉ  ✓':'ÉQUIPER';dim=L.outfit===i}
+  else if(advSkinReady(t)&&ok){lab='RÉCLAMER LE SKIN'}
+  else if(advSkinReady(t)){lab='NON DISPONIBLE';dim=true;sub='moins de '+ADV_MIN+' cases ouvertes'}
+  else{lab='LE 25 DÉCEMBRE';dim=true;sub=ok?'condition remplie !':'encore '+Math.max(0,ADV_MIN-n)+' case'+(ADV_MIN-n>1?'s':'')+' à ouvrir'}
+  btn(menuRects,px+20,py+ph2-52,pw-40,42,lab,{act,size:19,dim,sub});
+  btn(menuRects,40,484,170,44,'RETOUR',{act:()=>state='menu',size:20});
+  if(ADV.msgT>0){ADV.msgT--;ctx.fillStyle='#ffd45a';ctx.font='700 18px '+FONT;ctx.textAlign='left';ctx.fillText(ADV.msg.toUpperCase(),230,512,380)}
+  else{ctx.fillStyle='#8a8178';ctx.font='500 14px '+FONT;ctx.textAlign='left';ctx.fillText('Cadeaux : argent, XP, tirages gratuits, boosts dorés. Le skin se réclame à partir du 25 décembre.',230,512,380)}
+  if(ADV.pop){                                                           // fenêtre de récompense (un clic pour fermer)
+    ADV.popT++;menuRects.length=0;menuRects.push({x:0,y:0,w:W,h:H,act:()=>{if(ADV.popT>12) ADV.pop=null}});
+    ctx.fillStyle='rgba(0,0,0,.72)';ctx.fillRect(0,0,W,H);
+    const bw=520,bh=190,bx=(W-bw)/2,by=(H-bh)/2-10,s=Math.min(1,.6+ADV.popT/14);
+    ctx.save();ctx.translate(W/2,by+bh/2);ctx.scale(s,s);ctx.translate(-W/2,-(by+bh/2));
+    panel(bx,by,bw,bh,{norivets:true,edge:ADV.pop.col});
+    ctx.save();ctx.globalCompositeOperation='lighter';for(let k=0;k<16;k++){const a=tick*.02+k*.4,r=60+(k%4)*28,x=W/2+Math.cos(a)*r*1.6,y=by+bh/2+Math.sin(a*1.4)*r*.55,al=.25+.25*Math.sin(tick*.1+k);ctx.fillStyle='rgba(255,230,150,'+al.toFixed(2)+')';ctx.beginPath();ctx.arc(x,y,2+(k%3),0,7);ctx.fill()}ctx.restore();
+    ctx.textAlign='center';ctx.fillStyle=ADV.pop.col;ctx.font='400 34px '+TITLE;ctx.fillText(ADV.pop.title,W/2,by+62,bw-30);
+    ctx.fillStyle='#f2efe8';ctx.font='700 19px '+FONT;
+    const words=ADV.pop.sub.split('  ·  ');words.forEach((w,k)=>ctx.fillText(w,W/2,by+104+k*28,bw-40));
+    ctx.fillStyle='#8a8178';ctx.font='500 14px '+FONT;ctx.fillText('Touche l\'écran pour continuer',W/2,by+bh-18);
+    ctx.restore();ctx.textAlign='left'}
+}

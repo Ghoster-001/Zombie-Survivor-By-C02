@@ -564,7 +564,7 @@ function drawShop(){
   const L=save.look;
   selBtn(560,60,80,26,'HOMME',L.sex==='m',()=>{L.sex='m';persist()},13);selBtn(644,60,80,26,'FEMME',L.sex==='f',()=>{L.sex='f';persist()},13);
   selBtn(730,60,100,26,'NORMALE',L.build===0,()=>{L.build=0;persist()},13);selBtn(834,60,100,26,'EXAGÉRÉE',L.build===1,()=>{L.build=1;persist()},13);
-  const list=OUTFITS.map((o,i)=>i).filter(i=>OUTFITS[i].pack===1),cw=290,gx=10,gy=8,rows=Math.ceil(OUTFITS.filter(o=>o.pack===1).length/3),ch=Math.max(76,Math.min(112,Math.floor((372-(rows-1)*gy)/rows))),dy=v=>Math.round(v*ch/112);   // la hauteur des cartes s'adapte : rien ne passe sous le bouton RETOUR
+  const list=OUTFITS.map((o,i)=>i).filter(i=>OUTFITS[i].pack===1&&!OUTFITS[i].adv),cw=290,gx=10,gy=8,rows=Math.ceil(OUTFITS.filter(o=>o.pack===1&&!o.adv).length/3),ch=Math.max(76,Math.min(112,Math.floor((372-(rows-1)*gy)/rows))),dy=v=>Math.round(v*ch/112);   // la hauteur des cartes s'adapte : rien ne passe sous le bouton RETOUR
   const keep=[L.outfit,L.top,L.pants,L.hat,L.shoes];
   list.forEach((i,k)=>{
     const o=OUTFITS[i],x=40+(k%3)*(cw+gx),y=96+Math.floor(k/3)*(ch+gy),own=outOwned(i),eq=own&&keep[0]===i,nm=L.sex==='f'&&o.nf?o.nf:o.n;

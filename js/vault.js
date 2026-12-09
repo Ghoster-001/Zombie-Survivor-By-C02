@@ -79,6 +79,7 @@ const notBetter=(o,v)=>{                                                    // u
     for(const k in (o.boost||{})) if((o.boost[k]|0)>((v.boost||{})[k]|0)) return false;
     for(const k in (o.skinsOwned||{})) if(o.skinsOwned[k]&&!(v.skinsOwned||{})[k]) return false;
     for(const k in (o.mapClear||{})) if(o.mapClear[k]&&!(v.mapClear||{})[k]) return false;
+    {const oa=(o.adv&&o.adv.y===(v.adv&&v.adv.y))?o.adv.o||{}:{};for(const k in oa) if(!((v.adv&&v.adv.o)||{})[k]) return false}
     for(const m in (o.mapWaves||{})) for(const d in o.mapWaves[m]) if((o.mapWaves[m][d]|0)>(((v.mapWaves||{})[m]||{})[d]|0)) return false;
     return true;
   }catch(e){return false}
@@ -300,7 +301,7 @@ addEventListener('keydown',e=>{
   else if((state==='gamepad'||state==='padsel'||state==='nmsetup'||state==='playhub'||state==='remote') && e.code==='Escape'){state='options';optTab=3}
   else if(state==='maint' && e.code==='Escape'){state='menu'}
   else if(state==='keys' && e.code==='Escape') state='options';
-  else if((state==='maps'||state==='quit'||state==='bye'||state==='shop')&&e.code==='Escape') state='menu';
+  else if((state==='maps'||state==='quit'||state==='bye'||state==='shop'||state==='advent')&&e.code==='Escape') state='menu';
   else if(state==='saves'&&e.code==='Escape'){saveConfirm=false;state='options'}
   else if((state==='options'||state==='credits'||state==='upgrades'||state==='custom'||state==='lang') && e.code==='Escape') state=(state==='options'&&optFrom==='pause')?'pause':'menu';
 });
@@ -347,7 +348,7 @@ function layoutPad(){
   for(const k of PADK){const e=PB[k],o=L[k],d=o?[o.x,o.y]:PDEF[k];e.s=o?(o.s||1):1;e.r=PBASE[k]*e.s;placeEl(e,l+d[0]*(W-l-rr),d[1]*H)}
 }
 layoutTouch();
-const MENU_STATES=['menu','shop','quit','bye','maps','saves','options','credits','upgrades','weapon','keys','custom','lang','pause','trainpick','over','boosts','wheel','fpsopt','maint','gamepad','padsel','nmsetup','playhub','remote','padjoin','mpmenu','mphost','mplobby','mpjoin','mpjoining','acpage','avatars','rpsetup','rpjoin'];
+const MENU_STATES=['menu','shop','quit','bye','maps','saves','options','credits','upgrades','weapon','keys','custom','lang','pause','trainpick','over','boosts','wheel','fpsopt','maint','gamepad','padsel','nmsetup','playhub','remote','padjoin','mpmenu','mphost','mplobby','mpjoin','mpjoining','acpage','avatars','rpsetup','rpjoin','advent'];
 let autoTarget=null;
 const inR=(p,r)=>p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h;
 function tpos(t){

@@ -1,7 +1,7 @@
 // ===== V0.57 : profil du joueur (avatar prédéfini + pseudo) =====
 const AV_SK=['#f1c27d','#e2b58c','#c68642','#8d5524','#ffdbac'],AV_HR=['#2a1a10','#4a3020','#8a5a2a','#d8c068','#a02a1a','#b8b8b8','#111111'],AV_TOP=['#a02a2a','#2a5aa0','#2a8a4a','#7a4a9a','#c8801a','#3a3a3a'];
 const AVATARS=[];
-OUTFITS.forEach((o,i)=>{for(const sex of['m','f']){const k=AVATARS.length;AVATARS.push({n:(sex==='f'&&o.nf?o.nf:o.n)+(sex==='f'&&!o.nf?' (F)':''),look:{outfit:i,sex,build:o.belly?1:0,skin:AV_SK[k%5],hair:AV_HR[(k*3)%7],top:null,pants:null,hat:null,shoes:null}})}});
+OUTFITS.forEach((o,i)=>{if(o.adv) return;for(const sex of['m','f']){const k=AVATARS.length;AVATARS.push({n:(sex==='f'&&o.nf?o.nf:o.n)+(sex==='f'&&!o.nf?' (F)':''),look:{outfit:i,sex,build:o.belly?1:0,skin:AV_SK[k%5],hair:AV_HR[(k*3)%7],top:null,pants:null,hat:null,shoes:null}})}});
 for(let i=0;i<7;i++) for(let v=0;v<3;v++){const k=AVATARS.length,sex=(i+v)%2?'f':'m';AVATARS.push({n:OUTFITS[i].n+' '+(v+2),look:{outfit:i,sex,build:v===2?1:0,skin:AV_SK[(k+2)%5],hair:AV_HR[(k*5+2)%7],top:AV_TOP[(i+v*2)%6],pants:null,hat:null,shoes:null}})}
 const AV_BG=['#3a4a6a','#6a3a3a','#3a6a4a','#6a5a2a','#5a3a6a','#2a5a6a','#6a3a5a','#4a4a4a'];
 const avIdx=i=>Math.max(0,Math.min(AVATARS.length-1,(i|0)));

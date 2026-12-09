@@ -66,6 +66,7 @@ function menuTree(){                                              // sapin calci
   ctx.restore();
   ctx.fillStyle='rgba(222,230,244,.9)';ctx.beginPath();ctx.ellipse(bx,by+4,66,8,0,0,7);ctx.fill();
 }
+let iosHintT=0;
 function drawMenu(){
   const fe=SET.fete,keep=PAL;if(fe) PAL=FETE_PAL;
   drawBackground();PAL=keep;
@@ -106,6 +107,7 @@ function drawMenuBody(){
   if(state==='quit'||state==='bye'){drawQuit();return}
   if(state==='shop'){drawShop();return}
   if(state==='custom'){drawCustom();return}
+  if(state==='advent'){drawAdvent();return}
   if(SET.fete&&state==='menu') menuTree();
   // silhouette du soldat à droite (dessin original)
   menuP.x=720;menuP.y=GROUND;menuP.face=-1;menuP.aim=Math.PI+.1;menuP.w=MENU_GUN;menuP.cd=0;menuP.swing=0;
@@ -132,6 +134,9 @@ function drawMenuBody(){
       ['OPTIONS',()=>{optFrom='menu';state='options'},'jeu · son · graphismes · touches · crédits'],
       ['QUITTER',()=>state='quit','']];
      it.forEach(([lab,act,sub],k)=>btn(menuRects,60,246+k*50,290,44,lab,{act,size:19,sub}))}
+    if(advVisible()){const ax=W-220,ay=206,t=advDate(),ph=advPhase(t),n=advCount();
+     btn(menuRects,ax,ay,180,52,'AVENT',{act:()=>{ADV.msgT=0;state='advent'},size:18,sub:ph==='open'?'jour '+t.d+' · '+n+'/25 cases':advSkinOwned()?'skin débloqué':'skin exclusif'});
+     if(advNotif()){const pu=1+.12*Math.sin(tick*.2);ctx.fillStyle='#e2542e';ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(ax+172,ay+6,10*pu,0,7);ctx.fill();ctx.stroke();ctx.fillStyle='#fff';ctx.font='700 14px '+FONT;ctx.textAlign='center';ctx.fillText('!',ax+172,ay+11);ctx.textAlign='left'}}
     {const li=langInfo(),x=W-210,y=H-104,w=170,h=36,hot=mouse.x>=x&&mouse.x<=x+w&&mouse.y>=y&&mouse.y<=y+h;menuRects.push({x,y,w,h,act:()=>state='lang'});
      panel(x,y,w,h,{top:hot?'#4a2018':'#2d2723',bot:hot?'#2a100c':'#17120f',edge:hot?'#e2542e':'#4a3a2e',norivets:true});drawFlag(li.f,x+10,y+6,34,24);
      ctx.fillStyle='#f2efe8';ctx.font='700 15px '+FONT;ctx.textAlign='left';ctx.fillText(li.n,x+54,y+24,w-62)}
@@ -152,7 +157,12 @@ function drawMenuBody(){
      btn(menuRects,W-220,H-158,180,46,lab,{act:()=>u.status==='avail'?updApply():updCheck(true),size:16,sub,dim:u.status==='check'});
      if(u.status==='avail'){const bx=385,by=H-52,bw=340,pu=.6+.4*Math.sin(tick*.12);panel(bx,by,bw,40,{norivets:true,edge:'#ffd45a'});menuRects.push({x:bx,y:by,w:bw,h:40,act:updApply});
        ctx.textAlign='center';ctx.fillStyle='rgba(255,212,90,'+(.75+.25*pu)+')';ctx.font='700 14px '+FONT;ctx.fillText('● MISE À JOUR V'+u.latest+'  ·  CLIQUER POUR INSTALLER',bx+bw/2,by+25,bw-16);ctx.textAlign='left'}}
-    btn(menuRects,W-220,H-60,180,38,tr('Plein écran  ({0})',kn('full')).toUpperCase(),{act:toggleFull,size:15});
+    if(CANFULL) btn(menuRects,W-220,H-60,180,38,tr('Plein écran  ({0})',kn('full')).toUpperCase(),{act:toggleFull,size:15});
+    else if(IOS&&!STANDALONE){
+      btn(menuRects,W-250,H-60,210,38,tr('Plein écran : accueil').toUpperCase(),{act:()=>{iosHintT=iosHintT>0?0:600},size:14});
+      if(iosHintT>0){iosHintT--;const bx=W-430,by=H-190,bw=390,bh=120;panel(bx,by,bw,bh,{norivets:true,edge:'#ffd45a'});ctx.textAlign='left';ctx.fillStyle='#ffd45a';ctx.font='700 16px '+FONT;ctx.fillText(tr('JOUER EN PLEIN ÉCRAN SUR IPHONE'),bx+14,by+26,bw-28);
+        ctx.fillStyle='#e9e1d0';ctx.font='500 14px '+FONT;['1. Safari : touche le bouton Partager','2. « Sur l\'écran d\'accueil »','3. Ouvre le jeu depuis l\'icône : plein écran','et la progression n\'est plus effacée.'].forEach((t,k)=>ctx.fillText(tr(t),bx+14,by+48+k*19,bw-28))}
+    }
     ctx.fillStyle='#e0a526';ctx.font='700 24px '+FONT;ctx.textAlign='right';
     ctx.fillText(tr('Niveau').toUpperCase()+' '+curLevel()+'   ·   $'+save.bank+'   ·   '+tr('Record : vague {0}',save.best).toUpperCase(),W-40,50);ctx.textAlign='left';
   } else if(state==='options'){

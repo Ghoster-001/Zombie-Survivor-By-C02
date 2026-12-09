@@ -9,15 +9,21 @@ function audioBuild(c){
 }
 function audioInit(){
   if(!started){started=true;musicApply()}
-  if(AC){if(AC.state==='suspended'&&AC.resume) AC.resume();return}
+  try{if(navigator.audioSession) navigator.audioSession.type='playback'}catch(e){}      // iOS : le son passe même avec le commutateur silencieux
+  if(AC){if(AC.state!=='running'&&AC.resume) AC.resume();return}   // iOS : état « interrupted » après un appel ou la mise en veille, pas seulement « suspended »
   const C=window.AudioContext||window.webkitAudioContext;if(!C) return;
-  try{audioBuild(new C())}catch(e){AC=null}
+  try{audioBuild(new C());musicApply()}catch(e){AC=null}
 }
 // Musique de fond en boucle (fichier fourni), volume et activation réglables dans Options
 let MUSIC=null;
 try{MUSIC=new Audio('assets/Apocalypse_Zombie.mp3');MUSIC.loop=true;MUSIC.preload='auto'}catch(e){MUSIC=null}
-function musicApply(){if(!MUSIC) return;MUSIC.volume=Math.max(0,Math.min(1,SET.mvol));if(SET.music&&SET.mvol>0){const p=MUSIC.play();if(p&&p.catch)p.catch(()=>{})}else MUSIC.pause()}
-document.addEventListener('visibilitychange',()=>{if(!MUSIC) return;if(document.hidden) MUSIC.pause();else if(started) musicApply()});
+let MGAIN=null;
+function musicRoute(){   // iOS ignore audio.volume (toujours 100 %) : on passe la musique par un gain Web Audio (http(s) uniquement, sinon le son serait coupé)
+  if(MGAIN||!MUSIC||!AC||!IOS||!/^https?:/.test(location.protocol)) return;
+  try{const s=AC.createMediaElementSource(MUSIC);MGAIN=AC.createGain();s.connect(MGAIN);MGAIN.connect(AC.destination)}catch(e){MGAIN=null}
+}
+function musicApply(){if(!MUSIC) return;musicRoute();const mv=Math.max(0,Math.min(1,SET.mvol));if(MGAIN){MGAIN.gain.value=mv;MUSIC.volume=1}else MUSIC.volume=mv;if(SET.music&&SET.mvol>0){const p=MUSIC.play();if(p&&p.catch)p.catch(()=>{})}else MUSIC.pause()}
+document.addEventListener('visibilitychange',()=>{if(!MUSIC) return;if(document.hidden) MUSIC.pause();else{if(AC&&AC.state!=='running'&&AC.resume) AC.resume();if(started) musicApply()}});
 let started=false;
 function setVol(){if(AMASTER) AMASTER.gain.value=.55*SET.vol}
 const snd=()=>AC&&SET.vol>0;

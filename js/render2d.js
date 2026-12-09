@@ -113,9 +113,11 @@ const OUTFITS=[
  {n:'BÛCHERON',nf:'BÛCHERONNE',top:'#8a1f1f',pants:'#3a4660',hat:'#2a2a2a',shoes:'#4a3020',hair:'#7a4a24',head:'hat',body:'flannel'},
  {n:'PILOTE',top:'#5a6a3a',pants:'#4a5530',hat:'#4a3a28',shoes:'#2a2018',hair:'#5a3a24',head:'cap',body:'jacket'},
  {n:'PUNK',top:'#202024',pants:'#3a1f4a',hat:'#d6247a',shoes:'#141414',hair:'#d6247a',head:'bandana',body:'tank'},
- {n:'CAMOUFLAGE NEIGE',s:'CAMO NEIGE',top:'#e4e8ee',pants:'#c8ced8',hat:'#dfe4ea',shoes:'#3a3a40',hair:'#4a3020',head:'helmet',body:'vest'}
+ {n:'CAMOUFLAGE NEIGE',s:'CAMO NEIGE',top:'#e4e8ee',pants:'#c8ced8',hat:'#dfe4ea',shoes:'#3a3a40',hair:'#4a3020',head:'helmet',body:'vest'},
+ // ===== V0.87 : skin EXCLUSIF du calendrier de l'Avent 2026 (3 cases ouvertes minimum avant le 25 décembre ; jamais en boutique) =====
+ {n:'GARDIEN DE NOËL',nf:'GARDIENNE DE NOËL',s:'GARDIEN NOËL',id:'noel26',adv:1,pack:1,top:'#1b2f5a',pants:'#14203f',hat:'#c4161c',shoes:'#0f1626',hair:'#f2f2f2',head:'gardien',body:'gardien'}
 ];
-const outOwned=i=>{const o=OUTFITS[i];return !!o&&(!o.cost||!!save.skinsOwned[o.id])};
+const outOwned=i=>{const o=OUTFITS[i];return !!o&&((!o.cost&&!o.adv)||!!save.skinsOwned[o.id])};   // adv : tenue exclusive, jamais possédée d'office
 function lookCols(){const L=save.look,O=(outOwned(L.outfit)||L.outfit===prevO)&&OUTFITS[L.outfit]||OUTFITS[0];
   return{O,f:L.sex==='f',big:L.build===1||O.build===1,skin:L.skin||O.skin||'#e2b58c',hair:L.hair||O.hair,top:L.top||O.top,pants:L.pants||O.pants,hat:L.hat||O.hat,shoes:L.shoes||O.shoes}}
 function torsoPath(f,big,yb,belly){
@@ -191,6 +193,44 @@ function szFace(O,C,f){
   ctx.beginPath();ctx.ellipse(-6.4,-69,2.3,3.1,0,0,7);ctx.fillStyle=shade(C.skin,-.07);ctx.fill();ctx.strokeStyle='rgba(0,0,0,.25)';ctx.lineWidth=.8;ctx.stroke();
   ctx.fillStyle='rgba(0,0,0,.08)';ctx.beginPath();ctx.ellipse(2,-63,7,3,0,0,Math.PI);ctx.fill();
 }
+// ----- GARDIEN DE NOËL (skin exclusif Avent 2026) : armure bleu nuit, col de fourrure, écharpe rouge et or, flocon sur la poitrine, casque à bonnet, visière glacée, éclats de neige -----
+function szStar(cx,cy,ro,ri,col){ctx.fillStyle=col;ctx.beginPath();for(let k=0;k<10;k++){const r=k%2?ri:ro,a=-Math.PI/2+k*Math.PI/5;ctx.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r)}ctx.closePath();ctx.fill()}
+function szGardienBody(C,yb,tx,tw){
+  const fur='#f4f6fa',gold='#e8b53a',t=tick;
+  rrect(-14,-55,13,17,2.5,shade(C.top,.14));rrect(-14,-55,13,2,1,shade(C.top,.3));                        // plaque de poitrail
+  ctx.fillStyle='#b3141c';ctx.beginPath();ctx.moveTo(-17,-58);ctx.lineTo(-8,-58);ctx.lineTo(17,-35);ctx.lineTo(17,-45);ctx.closePath();ctx.fill();     // écharpe en bandoulière
+  ctx.strokeStyle=gold;ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(-17,-58.5);ctx.lineTo(17,-45.5);ctx.moveTo(-8,-58.5);ctx.lineTo(17,-35.5);ctx.stroke();
+  ctx.fillStyle=gold;for(const [bx,by] of [[-10,-52],[-1,-45],[8,-38.5]]){ctx.beginPath();ctx.arc(bx,by,1.9,0,7);ctx.fill()}                         // boules dorées
+  const ex=-7.5,ey=-47,pu=.55+.45*Math.sin(t*.1);                                                           // flocon d'or
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgba(255,215,110,'+(.12+.12*pu).toFixed(2)+')';ctx.beginPath();ctx.arc(ex,ey,8,0,7);ctx.fill();ctx.restore();
+  ctx.strokeStyle='#ffd45a';ctx.lineWidth=1.3;ctx.lineCap='round';ctx.beginPath();
+  for(let k=0;k<3;k++){const a=k*Math.PI/3,c=Math.cos(a)*5.2,s=Math.sin(a)*5.2;ctx.moveTo(ex-c,ey-s);ctx.lineTo(ex+c,ey+s);
+    for(const d of[-1,1]){const px=ex+c*.55*d,py=ey+s*.55*d,b=a+Math.PI/2;ctx.moveTo(px-Math.cos(b-.6)*1.8,py-Math.sin(b-.6)*1.8);ctx.lineTo(px,py);ctx.lineTo(px+Math.cos(b+.6)*1.8,py+Math.sin(b+.6)*1.8)}}
+  ctx.stroke();ctx.lineCap='butt';
+  rrect(tx,-36,tw,5,1.5,'#0b1220');rrect(-4.5,-37.5,9,8,2,gold);rrect(-2.2,-35.4,4.4,3.8,1,'#0b1220');szStar(0,-33.5,1.8,.8,gold);     // ceinture et boucle
+  ctx.fillStyle=fur;ctx.fillRect(tx,-63,tw,5);for(let i=0;i<7;i++){ctx.beginPath();ctx.arc(-14+i*4.7,-58,3.1,0,7);ctx.fill()}               // col de fourrure
+  for(let i=0;i<8;i++){ctx.beginPath();ctx.arc(-15+i*4.4,yb-.5,3.4,0,7);ctx.fill()}ctx.fillRect(tx,yb-1,tw,2)                              // ourlet de fourrure
+}
+function szGardienHead(C,f){
+  const fur='#f4f6fa',gold='#ffd45a',t=tick;
+  if(!f){ctx.fillStyle=fur;ctx.beginPath();ctx.moveTo(-5,-68.5);ctx.lineTo(8.5,-66.5);ctx.quadraticCurveTo(10,-59,2.5,-56.5);ctx.quadraticCurveTo(-5.5,-59,-5,-68.5);ctx.fill()}   // barbe courte
+  ctx.fillStyle=C.hat;ctx.beginPath();ctx.moveTo(-8,-79);ctx.quadraticCurveTo(-10,-98,-22,-90);ctx.quadraticCurveTo(-1,-102,7,-79);ctx.closePath();ctx.fill();     // pointe du bonnet qui retombe
+  ctx.fillStyle=shade(C.hat,.25);ctx.beginPath();ctx.moveTo(-6,-84);ctx.quadraticCurveTo(-8,-95,-17,-91);ctx.quadraticCurveTo(-5,-97,0,-84);ctx.closePath();ctx.fill();
+  ctx.fillStyle=shade(C.top,-.05);ctx.beginPath();ctx.arc(0,-72,10.8,Math.PI,0);ctx.fill();ctx.fillRect(-11,-73,23,4.5);                             // casque tactique
+  ctx.fillStyle=shade(C.top,.25);ctx.fillRect(-9,-79,2.2,5);                                                                                           // reflet
+  rrect(-11.8,-79.5,23.6,5.8,2.9,fur);                                                                                                                  // bord de fourrure
+  const g=.55+.45*Math.sin(t*.09);                                                                                                                      // visière glacée
+  ctx.fillStyle='#7fdcff';ctx.fillRect(.5,-73.6,11,4);ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgba(120,220,255,'+(.2+.2*g).toFixed(2)+')';ctx.fillRect(-.5,-75,13.5,6.4);ctx.restore();
+  ctx.fillStyle='rgba(255,255,255,.85)';ctx.fillRect(2,-73.2,1.3,3.2);ctx.fillRect(5,-73.2,.8,3.2);
+  const sx=-22,sy=-90;ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgba(255,215,100,'+(.1+.1*g).toFixed(2)+')';ctx.beginPath();ctx.arc(sx,sy,7.5,0,7);ctx.fill();ctx.restore();   // étoile d'or en pompon
+  szStar(sx,sy,5.4,2.4,gold);szStar(sx,sy,2.6,1.2,'#fff3b8');
+}
+function szGardienAura(){                                                    // éclats de neige scintillants qui tournent autour du personnage
+  const t=tick;ctx.save();ctx.globalCompositeOperation='lighter';
+  for(let k=0;k<8;k++){const a=t*.03+k*.8,x=Math.cos(a)*(24+(k%3)*3),y=-48+Math.sin(a*1.3+k)*34,al=.3+.3*Math.sin(t*.11+k*1.7),s=1.5+(k%3)*.6;
+    ctx.fillStyle='rgba(190,236,255,'+al.toFixed(2)+')';ctx.beginPath();ctx.moveTo(x,y-s*2);ctx.lineTo(x+s*.5,y-s*.5);ctx.lineTo(x+s*2,y);ctx.lineTo(x+s*.5,y+s*.5);ctx.lineTo(x,y+s*2);ctx.lineTo(x-s*.5,y+s*.5);ctx.lineTo(x-s*2,y);ctx.lineTo(x-s*.5,y-s*.5);ctx.closePath();ctx.fill()}
+  ctx.restore();
+}
 function szTree(){                                                          // costume de sapin : trois étages, étoile, guirlandes qui clignotent
   const t=tick,cols=['#ff3a3a','#ffd23a','#3ad0ff','#ff6ad8','#6aff7a'];
   const tier=(yb,ya,hw,c1,c2)=>{const g=ctx.createLinearGradient(-hw,0,hw,0);g.addColorStop(0,c1);g.addColorStop(1,c2);ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(0,ya);ctx.lineTo(hw,yb);ctx.lineTo(hw*.55,yb+4);ctx.lineTo(0,yb+1);ctx.lineTo(-hw*.55,yb+4);ctx.lineTo(-hw,yb);ctx.closePath();ctx.fill()};
@@ -231,6 +271,7 @@ function drawSoldier(p){
    else if(O.body==='ginger'){ctx.strokeStyle='#fff';ctx.lineWidth=1.8;ctx.beginPath();for(let i=0;i<9;i++){ctx.lineTo(-17+i*4.4,yb-6+(i%2?3:-1))}ctx.stroke();ctx.fillStyle='#fff';for(const yy of[-50,-40]){ctx.beginPath();ctx.arc(1,yy,2.8,0,7);ctx.fill();ctx.fillStyle='#d62d3a';ctx.beginPath();ctx.arc(1,yy,1.2,0,7);ctx.fill();ctx.fillStyle='#fff'}}
    else if(O.body==='krampus'){ctx.fillStyle=shade(C.top,.3);for(let i=0;i<8;i++){ctx.beginPath();ctx.moveTo(-18+i*5,-62);ctx.lineTo(-14+i*5,-62);ctx.lineTo(-16+i*5,-50);ctx.fill();ctx.beginPath();ctx.moveTo(-18+i*5,yb+2);ctx.lineTo(-14+i*5,yb+2);ctx.lineTo(-16+i*5,yb-10);ctx.fill()}ctx.fillStyle='#8a8a8a';ctx.fillRect(-17,-40,tw,2.5)}
    else if(O.body==='fouet'){ctx.fillStyle='#b3141c';ctx.fillRect(tx,-63,tw,7);ctx.fillStyle=shade(C.top,.25);for(let i=0;i<7;i++){ctx.beginPath();ctx.moveTo(-18+i*5.6,yb+4);ctx.lineTo(-13+i*5.6,yb+4);ctx.lineTo(-15.5+i*5.6,yb-9);ctx.fill()}ctx.fillStyle='#777';ctx.fillRect(tx,-40,tw,3)}
+   else if(O.body==='gardien') szGardienBody(C,yb,tx,tw);
    else if(O.body==='candy'){ctx.fillStyle='#f4f4f4';for(let i=0;i<9;i++){ctx.beginPath();ctx.moveTo(-24+i*9,-64);ctx.lineTo(-18+i*9,-64);ctx.lineTo(-38+i*9,-18);ctx.lineTo(-44+i*9,-18);ctx.closePath();ctx.fill()}}}
   szTorso(O,C,f,big,yb);
   ctx.restore();
@@ -241,7 +282,7 @@ function drawSoldier(p){
   ctx.fillStyle='#222';ctx.fillRect(3,-72,3,3);
   szFace(O,C,f);
   if(f){ctx.strokeStyle='#222';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(3,-73);ctx.lineTo(7.5,-75);ctx.stroke();ctx.fillStyle='#c0392b';ctx.fillRect(4.5,-65,3.5,1.6)}
-  const covered=['helmet','cap','swat','hat','santa','elf','snow','nut','candy','ginger','fouet'].includes(O.head);
+  const covered=['helmet','cap','swat','hat','santa','elf','snow','nut','candy','ginger','fouet','gardien'].includes(O.head);
   if(covered&&['santa','elf','candy'].includes(O.head)&&!f){ctx.fillStyle=C.hair;ctx.fillRect(-9.8,-74,3.2,9)}
   if(!covered){ctx.fillStyle=C.hair;ctx.beginPath();ctx.arc(0,-72,9.8,Math.PI,0);ctx.fill();ctx.fillRect(-9.8,-72,3,f?10:4);if(f) ctx.fillRect(5,-78,5,5)}
   if(O.head==='helmet'){ctx.fillStyle=C.hat;ctx.beginPath();ctx.arc(0,-72,10.5,Math.PI,0);ctx.fill();ctx.fillRect(-11,-73,23,4)}
@@ -283,10 +324,12 @@ function drawSoldier(p){
     ctx.fillStyle='#ff3030';ctx.fillRect(3,-72,3.2,3);ctx.fillStyle='#d8607a';ctx.fillRect(6.5,-64.5,3,10)}
   else if(O.head==='star'){
     ctx.fillStyle='#e0b030';ctx.beginPath();for(let k=0;k<10;k++){const r=k%2?5:11,a=-Math.PI/2+k*Math.PI/5;ctx.lineTo(Math.cos(a)*r,-93+Math.sin(a)*r)}ctx.closePath();ctx.fill();ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgba(255,220,100,'+(.18+.14*Math.sin(tick*.2))+')';ctx.beginPath();ctx.arc(0,-93,11,0,7);ctx.fill();ctx.restore()}
+  else if(O.head==='gardien') szGardienHead(C,f);
   else if(O.head==='candy'){
     ctx.fillStyle=C.hat;ctx.beginPath();ctx.moveTo(-10.5,-76);ctx.quadraticCurveTo(-6,-98,-19,-88);ctx.quadraticCurveTo(3,-101,10.5,-76);ctx.closePath();ctx.fill();
     ctx.save();ctx.clip();ctx.fillStyle='#f4f4f4';for(let i=0;i<5;i++){ctx.beginPath();ctx.moveTo(-14+i*6,-100);ctx.lineTo(-10+i*6,-100);ctx.lineTo(-6+i*6,-72);ctx.lineTo(-10+i*6,-72);ctx.fill()}ctx.restore();
     ctx.fillStyle='#f4f4f4';ctx.beginPath();ctx.arc(-19,-88,4.2,0,7);ctx.fill()}
+  if(O.head==='gardien') szGardienAura();
   ctx.restore();}
   // bras et arme
   const sx=x,sy=y-52,wp=WEAPONS[p.w];
@@ -577,7 +620,7 @@ function drawMinimap(){
 function draw(){
   syncMouse();G3.on=g3Active();G3.skip=false;
   if(state==='padmode'){drawPadScreen();return}
-  if(state==='menu'||state==='options'||state==='credits'||state==='upgrades'||state==='weapon'||state==='keys'||state==='custom'||state==='lang'||state==='saves'||state==='maps'||state==='quit'||state==='bye'||state==='shop'||state==='boosts'||state==='wheel'||state==='fpsopt'||state==='maint'||state==='gamepad'||state==='padsel'||state==='nmsetup'||state==='playhub'||state==='remote'||state==='padjoin'||state==='mpmenu'||state==='mphost'||state==='mplobby'||state==='mpjoin'||state==='mpjoining'||state==='acpage'||state==='avatars'||state==='rpsetup'||state==='rpjoin'){drawMenu();drawCursor();return}
+  if(state==='menu'||state==='options'||state==='credits'||state==='upgrades'||state==='weapon'||state==='keys'||state==='custom'||state==='lang'||state==='saves'||state==='maps'||state==='quit'||state==='bye'||state==='shop'||state==='boosts'||state==='wheel'||state==='fpsopt'||state==='maint'||state==='gamepad'||state==='padsel'||state==='nmsetup'||state==='playhub'||state==='remote'||state==='padjoin'||state==='mpmenu'||state==='mphost'||state==='mplobby'||state==='mpjoin'||state==='mpjoining'||state==='acpage'||state==='avatars'||state==='rpsetup'||state==='rpjoin'||state==='advent'){drawMenu();drawCursor();return}
   ctx.save();
   if(shake>.5){ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake*=.88}
   drawBackground();ash();

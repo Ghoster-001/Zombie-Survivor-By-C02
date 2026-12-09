@@ -7,10 +7,11 @@ const ACG=(()=>{
   const sign=s=>h53(SALT+s,17)+h53(s+SALT,91)+h53(s.length+SALT+s,5);
   const st={log:[],sig:'new',plaus:'ok',clock:'ok',rt:'ok',code:'ok',data:'ok',vault:'off',cheat:false,tampered:false,mpBlock:'',runReason:''};
   const note=m=>{st.log.push({t:Date.now(),m});if(st.log.length>40) st.log.shift();try{console.warn('['+NAME+'] '+m)}catch(e){}};
+  const advSig=s=>{const a=s.adv,k=a&&a.o?Object.keys(a.o).sort():[];return k.length?'|adv'+(a.y|0)+':'+k.join(','):''};   // vide tant que le calendrier n'a pas servi : les anciennes signatures restent valides
   const canon=s=>{
     const o=s.own||{},up=s.up||{},bo=s.boost||{},mc=s.mapClear||{},so=s.skinsOwned||{},mw=s.mapWaves||{},dl=s.daily||{};
     const flat=x=>{const r=[];for(const k of Object.keys(x||{}).sort()){const v=x[k];r.push(k+(v&&typeof v==='object'?'{'+flat(v)+'}':':'+v))}return r.join(';')};
-    return[+s.bank||0,+s.xp||0,Object.keys(o).filter(k=>o[k]).sort().join(','),s.hpLvl|0,s.dmgLvl|0,Object.keys(up).sort().map(k=>k+':'+((up[k]&&up[k].lvl)|0)).join(','),flat(bo),Object.keys(mc).filter(k=>mc[k]).sort().join(','),Object.keys(so).filter(k=>so[k]).sort().join(','),s.best|0,flat(mw),dl.last|0,dl.buys|0].join('|');
+    return[+s.bank||0,+s.xp||0,Object.keys(o).filter(k=>o[k]).sort().join(','),s.hpLvl|0,s.dmgLvl|0,Object.keys(up).sort().map(k=>k+':'+((up[k]&&up[k].lvl)|0)).join(','),flat(bo),Object.keys(mc).filter(k=>mc[k]).sort().join(','),Object.keys(so).filter(k=>so[k]).sort().join(','),s.best|0,flat(mw),dl.last|0,dl.buys|0].join('|')+advSig(s);
   };
   // valeurs impossibles (hors de portée d'une partie normale)
   const plaus=s=>{
@@ -25,6 +26,7 @@ const ACG=(()=>{
       for(const k in (s.boost||{})){const b=BDEF[k];if(!b||s.boost[k]<0||s.boost[k]>bMax(b)) bad.push('boost '+k)}
       for(const m in (s.mapWaves||{})) for(const d in s.mapWaves[m]) if(s.mapWaves[m][d]>1000) bad.push('manches');
       if(s.daily&&s.daily.last>Date.now()+3e5) bad.push('horloge du tirage');
+      if(s.adv){for(const k in (s.adv.o||{})) if(!(k>=1&&k<=25)) bad.push('calendrier de l\'Avent');if(s.adv.seen>Date.now()+864e5*2) bad.push('horloge du calendrier')}
     }catch(e){bad.push('structure')}
     return bad;
   };
@@ -128,7 +130,7 @@ try{
 save.skinsOwned=save.skinsOwned||{};save.mapClear=save.mapClear||{};save.sel=Object.assign({map:'ruines',diff:'normal'},save.sel||{});save.mapWaves=save.mapWaves||{};
 save.boost=save.boost||null;
 if(!save.boost){save.boost={heal:0,shield:0};if(save.xp>0||save.best>0){for(const k of['dmg','rapid','freeze','strike','turret','cash']) save.boost[k]=0}}
-save.daily=Object.assign({last:0,buys:0,pend:null},save.daily||{});
+save.daily=Object.assign({last:0,buys:0,pend:null},save.daily||{});save.adv=Object.assign({y:0,o:{},seen:0},save.adv||{});if(!save.adv.o||typeof save.adv.o!=='object') save.adv.o={};
 save.look=Object.assign({outfit:0,sex:'m',build:0,skin:null,hair:null,top:null,pants:null,hat:null,shoes:null},save.look||{});
 // Changement de version : la progression (même clé de sauvegarde, champs manquants complétés par des valeurs par défaut) est conservée ;
 // une copie de sécurité de la version précédente est gardée (les 3 dernières).
