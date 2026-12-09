@@ -1,6 +1,9 @@
 // ===== V0.90 : journal des versions + page « NOUVEAUTÉS » (affichée à la première ouverture après une mise à jour, automatique ou manuelle) =====
 // À CHAQUE VERSION : ajouter une entrée EN TÊTE de CHANGES (la page lit ce tableau ; docs/releases/vX.XX.md reste le texte de la release GitHub).
 const CHANGES=[
+ {v:'0.96',t:'Calendrier : surprises cachées',l:[
+  'Les cases fermées du calendrier de l\'Avent affichent un « ? » : plus de récompense dévoilée avant l\'ouverture.',
+  'L\'arme surprise reste cachée dans l\'arsenal tant que tu ne l\'as pas gagnée.']},
  {v:'0.95',t:'Signature By C02',l:[
   'L\'installateur Windows et l\'APK Android sont maintenant signés au nom de l\'éditeur « By C02 » (C02 Team).']},
  {v:'0.94',t:'Applications Windows et Android + bouton Avent',l:[
@@ -20,15 +23,14 @@ const CHANGES=[
   'Installable sur n\'importe quel appareil (téléphone, tablette, PC) : bouton INSTALLER dans le menu.',
   'La sauvegarde reste dans le stockage interne de l\'appareil (protégée contre l\'effacement quand c\'est possible).',
   'Cette page s\'affiche à chaque mise à jour pour te dire ce qui a changé. Retrouve-la avec le bouton NOUVEAUTÉS.']},
- {v:'0.89',t:'Calendrier jusqu\'au 1er janvier + Canne Lance-Rennes',l:[
+ {v:'0.89',t:'Calendrier jusqu\'au 1er janvier + une surprise',l:[
   'Le calendrier de l\'Avent passe à 32 cases : jusqu\'au 1er janvier.',
-  'Case du 26 décembre : arme exclusive CANNE LANCE-RENNES, un renne au nez rouge clignotant qui explose et lance 2 cadeaux.',
-  '1 munition seulement ; elle tombe rarement du ciel une fois la case du 26 ouverte.']},
+  'Une arme exclusive surprise est cachée dans une des nouvelles cases. À toi de la trouver !']},
  {v:'0.88',t:'Gardien de Noël complet + Sceptre de Givre',l:[
   'Skin Gardien de Noël adapté aux versions homme, femme et exagérées, avec ses propres animations.',
   'Arme exclusive SCEPTRE DE GIVRE : ses tirs glacés ralentissent les zombies.']},
  {v:'0.87',t:'Calendrier de l\'Avent et skin exclusif',l:[
-  'Calendrier de l\'Avent : une case par jour, argent, XP, tirages et boosts dorés.',
+  'Calendrier de l\'Avent : une case par jour, avec une surprise dans chacune.',
   'Skin exclusif Gardien de Noël pour ceux qui ouvrent au moins 3 cases avant le 25 décembre.',
   'iPhone : le son marche avec le mode silencieux, volume de la musique, aide d\'installation sur l\'écran d\'accueil.']},
  {v:'0.86',t:'Le jeu web devient 100 % 2D',l:[

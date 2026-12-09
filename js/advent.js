@@ -111,11 +111,12 @@ function advDoor(x,y,w,h,day){
   if(open){ctx.fillStyle='#9fd18a';ctx.font='700 13px '+FONT;ctx.fillText(day>25?advDayLab(day):'JOUR '+day,x+w/2,y+19);
     ctx.fillStyle='#f2efe8';ctx.font='700 '+(advRName(r).length>7?15:20)+'px '+FONT;ctx.fillText(advRName(r),x+w/2,y+h/2+(r.t==='gun'?10:12),w-10);
     ctx.fillStyle='#9fd18a';ctx.font='700 14px '+FONT;ctx.fillText('✓',x+w-12,y+17)}
-  else{
-    const lock=!can;ctx.fillStyle=lock?'#6b625b':'#fff';ctx.strokeStyle='#000';ctx.lineWidth=4;ctx.font='700 30px '+TITLE;
-    const dl=advDayLab(day);ctx.font='700 '+(dl.length>3?20:30)+'px '+TITLE;
-    if(!lock){ctx.strokeText(dl,x+w/2,y+h/2+16);ctx.fillText(dl,x+w/2,y+h/2+16)}
-    else{ctx.fillText(dl,x+w/2,y+h/2+4);ctx.fillStyle='#4a4038';ctx.fillRect(x+w/2-7,y+h-24,14,10);ctx.strokeStyle='#4a4038';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(x+w/2,y+h-24,5,Math.PI,0);ctx.stroke()}}
+  else{                                                                  // case fermée : la récompense reste secrète (?) ; le jour est écrit en petit
+    const lock=!can,dl=advDayLab(day);ctx.strokeStyle='#000';ctx.lineWidth=4;
+    ctx.font='700 13px '+FONT;ctx.fillStyle=lock?'#8a8178':'#fff3d6';ctx.textAlign='left';ctx.strokeText(dl,x+7,y+h-7);ctx.fillText(dl,x+7,y+h-7);ctx.textAlign='center';
+    ctx.font='700 32px '+TITLE;ctx.fillStyle=lock?'#5a514a':'#fff';
+    if(!lock){ctx.strokeText('?',x+w/2,y+h/2+12);ctx.fillText('?',x+w/2,y+h/2+12)}
+    else{ctx.fillText('?',x+w/2,y+h/2+10);ctx.fillStyle='#4a4038';ctx.fillRect(x+w-20,y+h-18,13,9);ctx.strokeStyle='#4a4038';ctx.lineWidth=2.2;ctx.beginPath();ctx.arc(x+w-13.5,y+h-18,4.5,Math.PI,0);ctx.stroke()}}
   ctx.textAlign='left';
 }
 function drawAdvent(){
@@ -155,7 +156,7 @@ function drawAdvent(){
   btn(menuRects,px+20,py+ph2-46,pw-40,38,lab,{act,size:18,dim,sub});
   btn(menuRects,40,484,170,44,'RETOUR',{act:()=>state='menu',size:20});
   if(ADV.msgT>0){ADV.msgT--;ctx.fillStyle='#ffd45a';ctx.font='700 18px '+FONT;ctx.textAlign='left';ctx.fillText(ADV.msg.toUpperCase(),230,512,380)}
-  else{ctx.fillStyle='#8a8178';ctx.font='500 14px '+FONT;ctx.textAlign='left';ctx.fillText('Argent, XP, tirages, boosts dorés · 26 déc. : arme exclusive · le skin se réclame à partir du 25 déc.',230,512,380)}
+  else{ctx.fillStyle='#8a8178';ctx.font='500 14px '+FONT;ctx.textAlign='left';ctx.fillText('Ouvre une case par jour : chaque case cache une surprise.',230,512,380)}
   if(ADV.pop){                                                           // fenêtre de récompense (un clic pour fermer)
     ADV.popT++;menuRects.length=0;menuRects.push({x:0,y:0,w:W,h:H,act:()=>{if(ADV.popT>12) ADV.pop=null}});
     ctx.fillStyle='rgba(0,0,0,.72)';ctx.fillRect(0,0,W,H);

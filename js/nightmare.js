@@ -1,7 +1,7 @@
 // ===== Mode NIGHTMARE (2D + 3D) : une arme par catégorie (molette / touches pour changer), vagues infinies, zombies ultra forts, munitions illimitées =====
 const NM={on:false,mpWanted:false,bonus:true,load:[],idx:0,cnt:1.5,diff:{id:'nightmare',n:'NIGHTMARE',g:9,hp:3,dmg:2,sp:1.25},map:null};
 const nmCats=()=>[...new Set(WEAPONS.map(w=>w.cat))];
-const nmOwned=cat=>WEAPONS.map((w,i)=>i).filter(i=>WEAPONS[i].cat===cat&&!!save.own[WEAPONS[i].name]);
+const nmOwned=cat=>WEAPONS.map((w,i)=>i).filter(i=>WEAPONS[i].cat===cat&&!WEAPONS[i].rare&&!!save.own[WEAPONS[i].name]);   // la Canne (1 munition) reste hors Nightmare : munitions illimitées
 function nmSel(cat){const l=nmOwned(cat);if(!l.length) return -1;const nm=(save.nmSel||{})[cat],i=l.find(k=>WEAPONS[k].name===nm);return i===undefined?(cat==='MÊLÉE'?mainMelee(WEAPONS.findIndex(w=>w.name===save.melee)):l[0]):i}
 function nmCycleSel(cat,d){const l=nmOwned(cat);if(!l.length) return;const cur=nmSel(cat),k=(l.indexOf(cur)+d+l.length)%l.length;save.nmSel=save.nmSel||{};save.nmSel[cat]=WEAPONS[l[k]].name;persist()}
 function nmScale(w){w=Math.max(1,w|0);Object.assign(NM.diff,{hp:3*Math.pow(1.2,w-1),dmg:2*Math.pow(1.1,w-1),sp:Math.min(1.45,1.25+.03*w),g:NM.bonus?9:10});NM.cnt=1.5*Math.pow(1.07,w-1)}
