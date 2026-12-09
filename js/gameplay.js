@@ -19,7 +19,7 @@ function shoot(){
     bullets.push({x:px+Math.cos(base)*22,y:py+Math.sin(base)*22,ox:px,oy:py,
       vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,sp,dist:0,range:hw.range,fall:sh,
       dmg:hw.dmg*player.dmgMul*wBoost(player.w)*dmgM(),pierce:hw.pierce,life,l0:life,hit:new Set(),
-      col:hw.col||'#ff0',aoe:hw.aoe||0,fire:!!hw.fire,size:hw.size||2});
+      col:hw.col||'#ff0',aoe:hw.aoe||0,fire:!!hw.fire,ice:!!hw.ice,size:hw.size||2});
   }
   if(['pistol','revolver','deagle','smg','ak','m4','lmg','dmr','barrett','minigun','shotgun'].includes(hw.kind)&&hw.kind!=='revolver'&&!hw.fire) particles.push({x:px,y:py-2,vx:-player.face*(1+Math.random()*1.8),vy:-2-Math.random()*2.2,life:90,ml:90,shell:true,rot:0,g:.32,col:hw.kind==='shotgun'?'#c9372c':'#d9b34a'});
   player.cd=(wp.hands?hw.rate*.6:wp.rate)/rapM(); player.firedThisClick=true;

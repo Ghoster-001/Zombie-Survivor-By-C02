@@ -42,7 +42,7 @@ function update(dt){
       const fw=z.hw?zw:zw*1.9,bk=z.hw?zw:zw*1.15,dd=z.dir>=0?1:-1;           // bras tendus devant : la boîte s'étend vers l'avant
       if(segBox(ox,oy,b.x,b.y,z.x-(dd>0?bk:fw),z.y-zh,z.x+(dd>0?fw:bk),z.y)){
         if(b.aoe){explode(b.x,b.y,b.aoe,b.dmg);b.life=0;break}
-        z.hp-=b.fall?b.dmg*Math.max(.3,1-.7*b.dist/b.range):b.dmg; b.hit.add(z); b.pierce--; burst(b.x,b.y,'#a22',5);sfx('bhit');
+        z.hp-=b.fall?b.dmg*Math.max(.3,1-.7*b.dist/b.range):b.dmg; b.hit.add(z); b.pierce--; burst(b.x,b.y,b.ice?'#bfefff':'#a22',b.ice?8:5);if(b.ice) z.chill=100;sfx('bhit');
         z.x+=Math.sign(b.vx)*3;
         if(b.pierce<=0){b.life=0;break}
       }
@@ -73,6 +73,7 @@ function update(dt){
       else if(id==='spitter'){z.acd=(z.acd===undefined?100:z.acd)-1;if(z.acd<=0&&Math.abs(p.x-z.x)<760){z.acd=130;const t=55,g=.22,x0=z.x+z.dir*24,y0=z.y-70*z.size*.8;acid.push({x:x0,y:y0,vx:Math.max(-10,Math.min(10,(p.x-x0)/t)),vy:((GROUND-30-y0)-.5*g*t*t)/t,dmg:Math.round(z.dmg*.7)});sfx('bhit')}}
       else if(id==='summoner'){z.scd=(z.scd===undefined?200:z.scd)-1;if(z.scd<=0&&zombies.length<16){z.scd=520;for(let k=0;k<3;k++) spawnZombie(Math.random()<.3?'fast':'normal',z.x+(Math.random()-.5)*140);burst(z.x,z.y-30,'#a060ff',16);sfx('boom')}}
     }
+    if(z.chill>0) z.chill--;
     const fz=frzM()*zSlow(z),rush=z.boss?1:Math.abs(z.x-p.x)>W*.7?2.4:1;
     const blk=z.stun>0?(z.stun--,'stun'):zBlock(z,tgt);
     if(blk==='stun') z.step+=.03;

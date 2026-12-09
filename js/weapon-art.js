@@ -377,9 +377,20 @@ const STY={
  'Poignard':['blade'],'Machette':['blade',{mach:true}],'Katana':['blade',{kat:true}],
 };
 const KIND_STYLE={pistol:'glock',revolver:'revolver',deagle:'deagle',nailgun:'nailgun',smg:'uzi',ak:'ak',m4:'ar',lmg:'saw',shotgun:'pump',dmr:'bolt',barrett:'barrett',minigun:'minigun',
-  crossbow:'crossbow',bow:'bow',flamer:'flamer',launcher:'rpg',rail:'rail',laser:'rail',knife:'knife',blade:'blade',axe:'axe',bat:'bat',hammer:'hammer',chainsaw:'chainsaw',scythe:'scythe'};
+  crossbow:'crossbow',bow:'bow',flamer:'flamer',launcher:'rpg',rail:'rail',laser:'rail',frost:'frost',knife:'knife',blade:'blade',axe:'axe',bat:'bat',hammer:'hammer',chainsaw:'chainsaw',scythe:'scythe'};
 ST.sawed=o=>{const Wd='#7a4a22';mrect(0,-9,48,7,2,'#2b2e33');mrect(0,-2,48,7,2,'#2b2e33');mrect(44,-9,5,14,1,'#444');mrect(-14,-9,16,14,3,'#2b2d31');wpoly([[-14,-6],[-34,4],[-30,18],[-14,8]],Wd);guard(-10,5,12,9,'#2b2d31')};
 ST.legs=o=>{const Wd='#8a5a2b';mrect(-6,-5,66,5,1.5,'#2b2e33');mrect(-6,1,54,5,1.5,'#2b2e33');mrect(56,-9,2.4,4,.5,'#ddd');mrect(-22,-8,26,15,3,'#2b2d31');wrect(14,3,26,9,3,Wd);wpoly([[-22,-4],[-40,3],[-37,17],[-22,8]],Wd);guard(-12,7,14,10,'#2b2d31')};
+ST.frost=o=>{                                                                       // Sceptre de Givre : canne de sucre d'orge givrée, cœur de cristal, étoile d'or
+  const ix=(x)=>x;mrect(-16,-7,22,14,3,'#e8eef5');mrect(-30,-5,16,10,3,'#c4161c');mrect(-30,-5,5,10,2,'#f4f6fa');                      // crosse
+  for(let k=0;k<7;k++){const x=4+k*7;mrect(x,-4.5,5,9,0,k%2?'#c4161c':'#f4f6fa')}                                                      // fût rayé façon sucre d'orge
+  mrect(2,-6,50,2.4,1,'#dfe8f2');mrect(2,3.6,50,2.4,1,'#dfe8f2');
+  ctx.save();ctx.shadowColor='#7fdcff';ctx.shadowBlur=8;ctx.fillStyle='#8fe6ff';ctx.beginPath();ctx.moveTo(18,0);ctx.lineTo(24,-9);ctx.lineTo(30,0);ctx.lineTo(24,9);ctx.closePath();ctx.fill();ctx.restore();   // cristal
+  ctx.fillStyle='#e9fbff';ctx.beginPath();ctx.moveTo(22,0);ctx.lineTo(24,-5);ctx.lineTo(26,0);ctx.lineTo(24,5);ctx.closePath();ctx.fill();
+  mrect(50,-7,5,14,1,'#e8b53a');                                                                                                         // embout doré
+  ctx.fillStyle='#ffd45a';ctx.beginPath();for(let k=0;k<10;k++){const r=k%2?3.6:8,a=-Math.PI/2+k*Math.PI/5;ctx.lineTo(60+Math.cos(a)*r,Math.sin(a)*r)}ctx.closePath();ctx.fill();
+  ctx.fillStyle='#fff3b8';ctx.beginPath();ctx.arc(60,0,2,0,7);ctx.fill();
+  mrect(-4,6,10,9,2,'#1b2f5a');guard(0,6,10,8,'#c4161c')};
+STY['Sceptre de Givre']=['frost'];
 STY["Mare's Leg"]=['legs'];STY['Canon scié']=['sawed'];STY['Ithaca Stakeout']=['legs'];STY['Milkor MGL']=['m79'];
 function paintWeapon(wp){
   if(wp.hands){for(let h=0;h<2;h++){ctx.save();ctx.translate(0,h?26:-24);ctx.scale(.85,.85);paintWeapon(WEAPONS[wp.hi[h]]);ctx.restore()}return}
@@ -458,6 +469,7 @@ function weaponCard(i,x,y,w,h){
   ctx.font='700 20px '+FONT;
   if(own){ctx.fillStyle=eq?'#9fd18a':'#b9b1a6';ctx.fillText(eq?'ÉQUIPÉE':'CLIC : AMÉLIORER',x+10,y+h-8,w-80);
     const ul=upLvl(i);for(let n=0;n<4;n++){ctx.fillStyle=n<ul?(n===3?'#ffd45a':'#e0a526'):'#3a322d';ctx.fillRect(x+w-62+n*13,y+h-18,10,10)}}
+  else if(wp.excl){ctx.fillStyle='#9fd8ff';ctx.fillText('EXCLUSIF AVENT 2026',x+10,y+h-8,w-20)}
   else{ctx.fillStyle=locked?'#6b625b':save.bank>=wp.cost?'#e0a526':'#c9372c';ctx.fillText('$'+wp.cost,x+10,y+h-8)}
 }
 function drawWeaponDetail(){
@@ -599,7 +611,7 @@ function drawCustom(){
   // aperçu
   panel(40,88,250,300,{grunge:.8,norivets:true});
   const g=ctx.createRadialGradient(165,280,10,165,280,170);g.addColorStop(0,'rgba(226,84,46,.25)');g.addColorStop(1,'rgba(226,84,46,0)');ctx.fillStyle=g;ctx.fillRect(41,89,248,298);
-  menuP.x=150;menuP.y=GROUND;menuP.face=1;menuP.aim=.04;menuP.w=MENU_GUN;menuP.cd=0;menuP.swing=0;menuP.step=0;
+  menuP.x=150;menuP.y=GROUND;menuP.face=1;menuP.aim=.04;menuP.w=(prevO<0&&OUTFITS[L.outfit]&&OUTFITS[L.outfit].adv&&typeof advGunIdx==='function'&&advGunIdx()>=0)?advGunIdx():MENU_GUN;menuP.cd=0;menuP.swing=0;menuP.step=0;
   ctx.save();ctx.beginPath();ctx.rect(41,89,248,298);ctx.clip();
   const keepO=L.outfit,keepC=[L.top,L.pants,L.hat,L.shoes];if(prevO>=0&&!outOwned(prevO)){L.outfit=prevO;L.top=L.pants=L.hat=L.shoes=null}   // aperçu d'une tenue pas encore achetée
   ctx.translate(150,372);ctx.scale(2.4,2.4);ctx.translate(-150,-GROUND);drawSoldier(menuP);ctx.restore();

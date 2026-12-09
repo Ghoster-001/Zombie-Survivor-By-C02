@@ -195,38 +195,59 @@ function szFace(O,C,f){
 }
 // ----- GARDIEN DE NOËL (skin exclusif Avent 2026) : armure bleu nuit, col de fourrure, écharpe rouge et or, flocon sur la poitrine, casque à bonnet, visière glacée, éclats de neige -----
 function szStar(cx,cy,ro,ri,col){ctx.fillStyle=col;ctx.beginPath();for(let k=0;k<10;k++){const r=k%2?ri:ro,a=-Math.PI/2+k*Math.PI/5;ctx.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r)}ctx.closePath();ctx.fill()}
-function szGardienBody(C,yb,tx,tw){
-  const fur='#f4f6fa',gold='#e8b53a',t=tick;
-  rrect(-14,-55,13,17,2.5,shade(C.top,.14));rrect(-14,-55,13,2,1,shade(C.top,.3));                        // plaque de poitrail
-  ctx.fillStyle='#b3141c';ctx.beginPath();ctx.moveTo(-17,-58);ctx.lineTo(-8,-58);ctx.lineTo(17,-35);ctx.lineTo(17,-45);ctx.closePath();ctx.fill();     // écharpe en bandoulière
-  ctx.strokeStyle=gold;ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(-17,-58.5);ctx.lineTo(17,-45.5);ctx.moveTo(-8,-58.5);ctx.lineTo(17,-35.5);ctx.stroke();
-  ctx.fillStyle=gold;for(const [bx,by] of [[-10,-52],[-1,-45],[8,-38.5]]){ctx.beginPath();ctx.arc(bx,by,1.9,0,7);ctx.fill()}                         // boules dorées
-  const ex=-7.5,ey=-47,pu=.55+.45*Math.sin(t*.1);                                                           // flocon d'or
+function szGardienBody(C,yb,tx,tw,f,big){
+  const fur='#f4f6fa',gold='#e8b53a',t=tick,bw=f&&big?10.5:big?12:17;                                      // la ceinture suit la largeur de la taille (sablier / carrure en V)
+  rrect(-14,-55,13,17,2.5,shade(C.top,.14));rrect(-14,-55,13,2,1,shade(C.top,.3));                           // plaque de poitrail
+  const A=x=>-62+.6*(x+8);                                                                                    // écharpe en bandoulière (découpée par la silhouette : valable pour toutes les corpulences)
+  ctx.fillStyle='#b3141c';ctx.beginPath();ctx.moveTo(-26,A(-26));ctx.lineTo(26,A(26));ctx.lineTo(26,A(26)+10);ctx.lineTo(-26,A(-26)+10);ctx.closePath();ctx.fill();
+  ctx.strokeStyle=gold;ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(-26,A(-26)+.5);ctx.lineTo(26,A(26)+.5);ctx.moveTo(-26,A(-26)+9.5);ctx.lineTo(26,A(26)+9.5);ctx.stroke();
+  ctx.fillStyle=gold;for(const bx of [-9,1,11]){ctx.beginPath();ctx.arc(bx,A(bx)+5,1.9,0,7);ctx.fill()}       // boules dorées
+  const ex=-7.5,ey=-45,pu=.55+.45*Math.sin(t*.1);                                                             // flocon d'or (côté dos : le bras ne le cache pas)
   ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgba(255,215,110,'+(.12+.12*pu).toFixed(2)+')';ctx.beginPath();ctx.arc(ex,ey,8,0,7);ctx.fill();ctx.restore();
   ctx.strokeStyle='#ffd45a';ctx.lineWidth=1.3;ctx.lineCap='round';ctx.beginPath();
   for(let k=0;k<3;k++){const a=k*Math.PI/3,c=Math.cos(a)*5.2,s=Math.sin(a)*5.2;ctx.moveTo(ex-c,ey-s);ctx.lineTo(ex+c,ey+s);
     for(const d of[-1,1]){const px=ex+c*.55*d,py=ey+s*.55*d,b=a+Math.PI/2;ctx.moveTo(px-Math.cos(b-.6)*1.8,py-Math.sin(b-.6)*1.8);ctx.lineTo(px,py);ctx.lineTo(px+Math.cos(b+.6)*1.8,py+Math.sin(b+.6)*1.8)}}
   ctx.stroke();ctx.lineCap='butt';
-  rrect(tx,-36,tw,5,1.5,'#0b1220');rrect(-4.5,-37.5,9,8,2,gold);rrect(-2.2,-35.4,4.4,3.8,1,'#0b1220');szStar(0,-33.5,1.8,.8,gold);     // ceinture et boucle
-  ctx.fillStyle=fur;ctx.fillRect(tx,-63,tw,5);for(let i=0;i<7;i++){ctx.beginPath();ctx.arc(-14+i*4.7,-58,3.1,0,7);ctx.fill()}               // col de fourrure
-  for(let i=0;i<8;i++){ctx.beginPath();ctx.arc(-15+i*4.4,yb-.5,3.4,0,7);ctx.fill()}ctx.fillRect(tx,yb-1,tw,2)                              // ourlet de fourrure
+  rrect(-bw,-36,bw*2,5,1.5,'#0b1220');rrect(-4.5,-37.5,9,8,2,gold);rrect(-2.2,-35.4,4.4,3.8,1,'#0b1220');szStar(0,-33.5,1.8,.8,gold);   // ceinture et boucle
+  ctx.fillStyle=fur;ctx.fillRect(-26,-64,52,6);for(let i=0;i<11;i++){ctx.beginPath();ctx.arc(-22+i*4.4,-58,3.1,0,7);ctx.fill()}                 // col de fourrure
+  ctx.fillRect(-26,yb-3,52,5);for(let i=0;i<12;i++){ctx.beginPath();ctx.arc(-24+i*4.4,yb-3,3.3,0,7);ctx.fill()}                                // ourlet de fourrure
 }
 function szGardienHead(C,f){
-  const fur='#f4f6fa',gold='#ffd45a',t=tick;
+  const fur='#f4f6fa',gold='#ffd45a',t=tick,g=.55+.45*Math.sin(t*.09);
+  const sx=-22-GA.sp*1.2+Math.sin(t*.1)*1.3,sy=-90+Math.cos(t*.08)*.9+Math.sin(GA.st*2)*GA.sp*.35-GA.air*3;     // l'étoile balance avec la course, se soulève au saut
   if(!f){ctx.fillStyle=fur;ctx.beginPath();ctx.moveTo(-5,-68.5);ctx.lineTo(8.5,-66.5);ctx.quadraticCurveTo(10,-59,2.5,-56.5);ctx.quadraticCurveTo(-5.5,-59,-5,-68.5);ctx.fill()}   // barbe courte
-  ctx.fillStyle=C.hat;ctx.beginPath();ctx.moveTo(-8,-79);ctx.quadraticCurveTo(-10,-98,-22,-90);ctx.quadraticCurveTo(-1,-102,7,-79);ctx.closePath();ctx.fill();     // pointe du bonnet qui retombe
-  ctx.fillStyle=shade(C.hat,.25);ctx.beginPath();ctx.moveTo(-6,-84);ctx.quadraticCurveTo(-8,-95,-17,-91);ctx.quadraticCurveTo(-5,-97,0,-84);ctx.closePath();ctx.fill();
+  ctx.fillStyle=C.hat;ctx.beginPath();ctx.moveTo(-8,-79);ctx.quadraticCurveTo(-10,-98,sx,sy);ctx.quadraticCurveTo(-1,-102,7,-79);ctx.closePath();ctx.fill();     // pointe du bonnet qui retombe
+  ctx.fillStyle=shade(C.hat,.25);ctx.beginPath();ctx.moveTo(-6,-84);ctx.quadraticCurveTo(-8,-95,sx+5,sy-1);ctx.quadraticCurveTo(-5,-97,0,-84);ctx.closePath();ctx.fill();
   ctx.fillStyle=shade(C.top,-.05);ctx.beginPath();ctx.arc(0,-72,10.8,Math.PI,0);ctx.fill();ctx.fillRect(-11,-73,23,4.5);                             // casque tactique
-  ctx.fillStyle=shade(C.top,.25);ctx.fillRect(-9,-79,2.2,5);                                                                                           // reflet
+  ctx.fillStyle=shade(C.top,.25);ctx.fillRect(-9,-79,2.2,5);
   rrect(-11.8,-79.5,23.6,5.8,2.9,fur);                                                                                                                  // bord de fourrure
-  const g=.55+.45*Math.sin(t*.09);                                                                                                                      // visière glacée
-  ctx.fillStyle='#7fdcff';ctx.fillRect(.5,-73.6,11,4);ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgba(120,220,255,'+(.2+.2*g).toFixed(2)+')';ctx.fillRect(-.5,-75,13.5,6.4);ctx.restore();
-  ctx.fillStyle='rgba(255,255,255,.85)';ctx.fillRect(2,-73.2,1.3,3.2);ctx.fillRect(5,-73.2,.8,3.2);
-  const sx=-22,sy=-90;ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgba(255,215,100,'+(.1+.1*g).toFixed(2)+')';ctx.beginPath();ctx.arc(sx,sy,7.5,0,7);ctx.fill();ctx.restore();   // étoile d'or en pompon
+  ctx.fillStyle='#7fdcff';ctx.fillRect(.5,-73.6,11,4);ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgba(120,220,255,'+(.2+.2*g).toFixed(2)+')';ctx.fillRect(-.5,-75,13.5,6.4);ctx.restore();   // visière glacée
+  ctx.fillStyle='rgba(255,255,255,.85)';ctx.fillRect(2+((t>>2)%14)*.55,-73.2,1.3,3.2);ctx.fillRect(5,-73.2,.8,3.2);                                    // reflet qui glisse sur la visière
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgba(255,215,100,'+(.1+.1*g).toFixed(2)+')';ctx.beginPath();ctx.arc(sx,sy,7.5,0,7);ctx.fill();ctx.restore();   // étoile d'or en pompon
   szStar(sx,sy,5.4,2.4,gold);szStar(sx,sy,2.6,1.2,'#fff3b8');
+  const q=(t%300)/26;if(q<1){ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle='rgba(255,235,150,'+(1-q).toFixed(2)+')';ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(sx,sy,6+q*20,0,7);ctx.stroke();       // éclat d'étoile toutes les 5 s
+    ctx.beginPath();for(let k=0;k<4;k++){const an=k*Math.PI/2+q,r=4+q*26;ctx.moveTo(sx,sy);ctx.lineTo(sx+Math.cos(an)*r,sy+Math.sin(an)*r)}ctx.stroke();ctx.restore()}
 }
-function szGardienAura(){                                                    // éclats de neige scintillants qui tournent autour du personnage
-  const t=tick;ctx.save();ctx.globalCompositeOperation='lighter';
+// animations propres au Gardien de Noël : vitesse lissée du personnage, écharpe qui flotte, buée, foulées givrées, flocons
+const GA={sp:0,st:0,air:0};
+function szGardienAnim(p){
+  const lx=p._gx===undefined?p.x:p._gx;p._gx=p.x;p._gs=(p._gs||0)*.82+Math.min(9,Math.abs(p.x-lx))*.18;
+  GA.sp=p._gs;GA.st=p.step||0;GA.air=p.y<GROUND-2?1:0;
+}
+function szGardienFx(f){
+  const t=tick,sp=GA.sp,st=GA.st;
+  // écharpe rouge et or : flotte derrière le cou, s'étire avec la vitesse, se soulève au saut
+  {const n=9,pts=[];for(let i=0;i<n;i++){const u=i/(n-1),x=-7-i*(4.4+sp*.9),y=-58+Math.sin(t*.17-i*.75+st*.5)*(1.1+u*3.4)*(.55+sp*.28)+u*(GA.air?-9:5-sp*.5);pts.push([x,y])}
+    const w=i=>5.2-i*.42;
+    ctx.fillStyle='#b3141c';ctx.beginPath();pts.forEach(([x,y],i)=>ctx.lineTo(x,y-w(i)/2));for(let i=n-1;i>=0;i--) ctx.lineTo(pts[i][0],pts[i][1]+w(i)/2);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='#e8b53a';ctx.lineWidth=1;ctx.beginPath();pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();
+    const [ex,ey]=pts[n-1];ctx.strokeStyle='#e8b53a';ctx.lineWidth=1.1;ctx.beginPath();for(let k=-1;k<=1;k++){ctx.moveTo(ex,ey+k*1.1);ctx.lineTo(ex-3.2,ey+k*1.7+Math.sin(t*.3+k)*.9)}ctx.stroke()}
+  // buée de respiration à l'arrêt
+  if(sp<.6){const ph=(t%150)/150;if(ph<.6){const a=(1-ph/.6)*.5;ctx.fillStyle='rgba(235,245,255,'+a.toFixed(2)+')';ctx.beginPath();ctx.arc(10+ph*16,-66-ph*7,2+ph*8,0,7);ctx.fill();ctx.beginPath();ctx.arc(8+ph*10,-65-ph*4,1.4+ph*5,0,7);ctx.fill()}}
+  // poussière de givre derrière les pieds quand il court
+  if(sp>1){for(let k=0;k<4;k++){const ph=((t+k*9)%36)/36;ctx.fillStyle='rgba(215,238,255,'+((1-ph)*.55).toFixed(2)+')';ctx.beginPath();ctx.arc(-6-ph*(18+sp*3),-2-ph*6,1.4+ph*3.4,0,7);ctx.fill()}}
+  // éclats de neige scintillants qui tournent autour du personnage
+  ctx.save();ctx.globalCompositeOperation='lighter';
   for(let k=0;k<8;k++){const a=t*.03+k*.8,x=Math.cos(a)*(24+(k%3)*3),y=-48+Math.sin(a*1.3+k)*34,al=.3+.3*Math.sin(t*.11+k*1.7),s=1.5+(k%3)*.6;
     ctx.fillStyle='rgba(190,236,255,'+al.toFixed(2)+')';ctx.beginPath();ctx.moveTo(x,y-s*2);ctx.lineTo(x+s*.5,y-s*.5);ctx.lineTo(x+s*2,y);ctx.lineTo(x+s*.5,y+s*.5);ctx.lineTo(x,y+s*2);ctx.lineTo(x-s*.5,y+s*.5);ctx.lineTo(x-s*2,y);ctx.lineTo(x-s*.5,y-s*.5);ctx.closePath();ctx.fill()}
   ctx.restore();
@@ -245,6 +266,7 @@ function szTree(){                                                          // c
 }
 function drawSoldier(p){
   const x=p.x,y=p.y,sw=Math.sin(p.step)*8,C=lookCols(),O=C.O,f=C.f,big=C.big,lw=big?(f?10.5:12):9,aw=big&&!f?11:7;
+  if(O.head==='gardien') szGardienAnim(p);
   ctx.fillStyle='#0004';ctx.beginPath();ctx.ellipse(x,GROUND+4,16,4,0,0,7);ctx.fill();
   if(O.an) drawAnimalClean({x,y,dir:p.face,step:p.step,size:1,color:O.col,animal:O.an,hh:62,hw:28,gseed:.5,type:'zdog'});
   else{ctx.save();ctx.translate(x,y);ctx.scale(p.face,1);
@@ -271,7 +293,7 @@ function drawSoldier(p){
    else if(O.body==='ginger'){ctx.strokeStyle='#fff';ctx.lineWidth=1.8;ctx.beginPath();for(let i=0;i<9;i++){ctx.lineTo(-17+i*4.4,yb-6+(i%2?3:-1))}ctx.stroke();ctx.fillStyle='#fff';for(const yy of[-50,-40]){ctx.beginPath();ctx.arc(1,yy,2.8,0,7);ctx.fill();ctx.fillStyle='#d62d3a';ctx.beginPath();ctx.arc(1,yy,1.2,0,7);ctx.fill();ctx.fillStyle='#fff'}}
    else if(O.body==='krampus'){ctx.fillStyle=shade(C.top,.3);for(let i=0;i<8;i++){ctx.beginPath();ctx.moveTo(-18+i*5,-62);ctx.lineTo(-14+i*5,-62);ctx.lineTo(-16+i*5,-50);ctx.fill();ctx.beginPath();ctx.moveTo(-18+i*5,yb+2);ctx.lineTo(-14+i*5,yb+2);ctx.lineTo(-16+i*5,yb-10);ctx.fill()}ctx.fillStyle='#8a8a8a';ctx.fillRect(-17,-40,tw,2.5)}
    else if(O.body==='fouet'){ctx.fillStyle='#b3141c';ctx.fillRect(tx,-63,tw,7);ctx.fillStyle=shade(C.top,.25);for(let i=0;i<7;i++){ctx.beginPath();ctx.moveTo(-18+i*5.6,yb+4);ctx.lineTo(-13+i*5.6,yb+4);ctx.lineTo(-15.5+i*5.6,yb-9);ctx.fill()}ctx.fillStyle='#777';ctx.fillRect(tx,-40,tw,3)}
-   else if(O.body==='gardien') szGardienBody(C,yb,tx,tw);
+   else if(O.body==='gardien') szGardienBody(C,yb,tx,tw,f,big);
    else if(O.body==='candy'){ctx.fillStyle='#f4f4f4';for(let i=0;i<9;i++){ctx.beginPath();ctx.moveTo(-24+i*9,-64);ctx.lineTo(-18+i*9,-64);ctx.lineTo(-38+i*9,-18);ctx.lineTo(-44+i*9,-18);ctx.closePath();ctx.fill()}}}
   szTorso(O,C,f,big,yb);
   ctx.restore();
@@ -329,7 +351,7 @@ function drawSoldier(p){
     ctx.fillStyle=C.hat;ctx.beginPath();ctx.moveTo(-10.5,-76);ctx.quadraticCurveTo(-6,-98,-19,-88);ctx.quadraticCurveTo(3,-101,10.5,-76);ctx.closePath();ctx.fill();
     ctx.save();ctx.clip();ctx.fillStyle='#f4f4f4';for(let i=0;i<5;i++){ctx.beginPath();ctx.moveTo(-14+i*6,-100);ctx.lineTo(-10+i*6,-100);ctx.lineTo(-6+i*6,-72);ctx.lineTo(-10+i*6,-72);ctx.fill()}ctx.restore();
     ctx.fillStyle='#f4f4f4';ctx.beginPath();ctx.arc(-19,-88,4.2,0,7);ctx.fill()}
-  if(O.head==='gardien') szGardienAura();
+  if(O.head==='gardien') szGardienFx(f);
   ctx.restore();}
   // bras et arme
   const sx=x,sy=y-52,wp=WEAPONS[p.w];
@@ -346,8 +368,11 @@ function drawSoldier(p){
   ctx.save();ctx.translate(14,1);ctx.scale(hs,hs);ctx.drawImage(ic.cv,-OX/2,-OY/2,ICON_W/2,ICON_H/2);ctx.restore();
   ctx.fillStyle=C.skin;ctx.beginPath();ctx.arc(16,3,4,0,7);ctx.fill();
   if(!wp.melee && p.cd>wp.rate-50 && wp.kind!=='bow' && wp.kind!=='crossbow'){
-    ctx.fillStyle='#ffe27a';ctx.beginPath();ctx.arc(14+ic.mx*hs+4,0,wp.kind==='flamer'?0.1:7,0,7);ctx.fill();
+    if(wp.ice){const mx=14+ic.mx*hs+4;ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgba(150,225,255,.55)';ctx.beginPath();ctx.arc(mx,0,11,0,7);ctx.fill();ctx.restore();
+      ctx.fillStyle='#e9fbff';ctx.beginPath();for(let k=0;k<12;k++){const r=k%2?3:10,an=k*Math.PI/6+tick*.2;ctx.lineTo(mx+Math.cos(an)*r,Math.sin(an)*r)}ctx.closePath();ctx.fill()}
+    else{ctx.fillStyle='#ffe27a';ctx.beginPath();ctx.arc(14+ic.mx*hs+4,0,wp.kind==='flamer'?0.1:7,0,7);ctx.fill()}
   }
+  if(wp.ice){const pu=.5+.5*Math.sin(tick*.1),cx2=14+ic.mx*hs*.42;ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgba(120,215,255,'+(.16+.16*pu).toFixed(2)+')';ctx.beginPath();ctx.arc(cx2,0,6+3*pu,0,7);ctx.fill();ctx.restore()}
   ctx.restore();
   if(wp.melee&&p.swing>0){
     ctx.strokeStyle='rgba(255,255,255,'+Math.min(1,p.swing/160)+')';ctx.lineWidth=4;ctx.beginPath();

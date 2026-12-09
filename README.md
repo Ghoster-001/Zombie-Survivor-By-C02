@@ -42,6 +42,7 @@ Ou télécharge le dépôt et ouvre `index.html` dans un navigateur moderne (le 
 Changer de version : `python3 tools/bump-version.py 0.78` (met à jour `GAME_VERSION` et le `?v=` des scripts pour éviter les fichiers périmés en cache).
 
 ## Contenu
+- **Gardien de Noël complet (V0.88)** : animations propres au personnage, versions homme/femme/exagérées, arme exclusive **Sceptre de Givre** (tirs glacés qui ralentissent les zombies)
 - **Calendrier de l'Avent (V0.87)** : 25 cases du 1er au 25 décembre (argent, XP, tirages gratuits de la roulette, boosts dorés) ; une case s'ouvre à partir de son jour et reste ouvrable jusqu'au 25 ; **skin exclusif « Gardien de Noël »** pour tous ceux qui ouvrent au moins 3 cases, à réclamer à partir du 25 décembre 2026 ; la date de référence est protégée (horloge reculée ignorée, heure du serveur en ligne)
 - **iPhone (V0.87)** : le son passe même avec le commutateur silencieux, le volume de la musique fonctionne, bouton d'aide « Sur l'écran d'accueil » à la place du plein écran (absent sur iPhone), jeu installable en plein écran avec icône (manifeste + balises Apple)
 - Couteau en arme principale, armes à feu trouvées dans des caisses larguées du ciel (munitions ou durée limitée)

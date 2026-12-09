@@ -98,7 +98,7 @@ function placeBoost(type,L){
 const zv=z=>z.hp>0&&!(z.emerge>0)&&!z.inv&&z.fall===undefined;
 const smokeAt=o=>ents.some(e=>e.k==='smoke'&&Math.abs(o.x-e.x)<e.r);
 function zBlock(z,tx){for(const e of ents){if(!e.blk||e.hp<=0) continue;const rel=(e.x-z.x)*z.dir;if(rel>-6&&rel<e.w/2+10*z.size&&(e.x-tx)*z.dir<0) return e}return null}
-function zSlow(z){let m=1;for(const e of ents){const d=Math.abs(z.x-e.x);if(e.k==='fence'&&d<e.w/2) m*=.6;else if(e.k==='barr'&&e.ice&&d<95) m*=.5;else if(e.k==='smoke'&&d<e.r) m*=.5}return m}
+function zSlow(z){let m=z.chill>0?.55:1;for(const e of ents){const d=Math.abs(z.x-e.x);if(e.k==='fence'&&d<e.w/2) m*=.6;else if(e.k==='barr'&&e.ice&&d<95) m*=.5;else if(e.k==='smoke'&&d<e.r) m*=.5}return m}
 function nearestZ(x,range){let best=null,bd=range;for(const z of zombies){if(!zv(z)) continue;const d=Math.abs(z.x-x);if(d<bd){bd=d;best=z}}return best}
 function updateEnts(dt){
   const p=player;

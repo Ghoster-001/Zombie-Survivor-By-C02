@@ -184,10 +184,10 @@ const KINDS={
   smg:{len:26,thick:7},ak:{len:44,thick:8},m4:{len:44,thick:8},lmg:{len:48,thick:9},
   shotgun:{len:42,thick:8},dmr:{len:50,thick:7,scope:true},barrett:{len:58,thick:9,scope:true},
   minigun:{len:54,thick:14},crossbow:{len:30,thick:8},bow:{len:24,thick:5},flamer:{len:40,thick:11},
-  launcher:{len:48,thick:12},rail:{len:50,thick:8},laser:{len:40,thick:6},
+  launcher:{len:48,thick:12},rail:{len:50,thick:8},laser:{len:40,thick:6},frost:{len:46,thick:8},
 };
 // portée utile (px) : ni trop courte ni infinie — l'écran fait ~960 px de large
-const RANGE={pistol:640,revolver:720,deagle:780,nailgun:480,smg:640,ak:960,m4:1000,lmg:1000,shotgun:500,dmr:1250,barrett:1450,minigun:900,crossbow:850,bow:780,flamer:150,launcher:950,rail:1600,laser:1150};
+const RANGE={pistol:640,revolver:720,deagle:780,nailgun:480,smg:640,ak:960,m4:1000,lmg:1000,shotgun:500,dmr:1250,barrett:1450,minigun:900,crossbow:850,bow:780,flamer:150,launcher:950,rail:1600,laser:1150,frost:1100};
 const PALS=[['#2a2a2e','#8a5a30'],['#33363a','#6b4a2a'],['#2f3a2c','#7a5a30'],['#3a3a3a','#a07040'],['#2a303a','#5a3a22'],['#44413a','#8a6a40']];
 const WEAPONS=[];
 function M(name,kind,dmg,rate,reach,o){WEAPONS.push(Object.assign({cat:'MÊLÉE',name,kind,melee:true,dmg,rate,reach,auto:true},o||{}))}

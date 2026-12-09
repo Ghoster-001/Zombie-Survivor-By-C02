@@ -88,6 +88,7 @@ function drawCrates(){
 function buyWeapon(i){
   const w=WEAPONS[i];
   if(isOwned(i)){upSel=i;state='weapon';return}                       // arme possédée : page de détail (améliorations, couleur, équiper)
+  if(w.excl){flash('Arme exclusive : elle vient avec le skin Gardien de Noël (calendrier de l\'Avent)');return}
   if(curLevel()<w.lvl){flash(tr('Niveau {0} requis',w.lvl));return}
   if(save.bank<w.cost){flash('Pas assez d\'argent');return}
   save.bank-=w.cost;save.own[w.name]=true;sfx('buy');

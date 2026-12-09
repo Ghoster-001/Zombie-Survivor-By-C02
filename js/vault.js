@@ -250,6 +250,7 @@ function reset(toMenu){
   const mi=mainMelee(training&&trainMain>=0?trainMain:WEAPONS.findIndex(w=>w.name===save.melee));   // l'arme principale est TOUJOURS une arme de mêlée
   player={x:WORLD_W/2,y:GROUND,vy:0,hp:mhp,maxhp:mhp,w:mi,melee:mi,gun:null,
           cd:0,dmgMul:1,hurtCd:0,face:1,step:0,aim:0,swing:0};
+  try{advStartGear()}catch(e){}
   zombies=[]; bullets=[]; particles=[]; fx=[]; crates=[]; decals=[]; acid=[]; bonuses=[]; strikes=[]; turret=null; fxB={shield:0,dmg:0,rapid:0,freeze:0,magnet:0,adren:0};fxL={};fxMax={};ents=[];death=null;revUsed=false;runSrc={kill:{x:0,c:0},wave:{x:0,c:0},bonus:{x:0,c:0}};dailyB=null;dailyT=15000; charXp=0;charLvl=1;charPulse=0;stock=[]; crateT=(7000+rnd()*8000)/curMap.crate;supT=(20000+rnd()*15000)/curMap.sup;xmasReset();cine=null;magWave=false;bloodSnow=0;mgT=meT=0; spawnQueue=[]; spawnTimer=0;
   mouse={x:W/2,y:0,rx:W/2,ry:0,down:false}; keys={}; updateCam(true); msg=''; msgT=0;
   xp=0; level=1; runXp=0; lvlStart=curLevel(); xpStart=save.xp; combo=0; comboT=0; shake=0; kills=0;

@@ -35,8 +35,17 @@ function advRoll(){                                                      // nouv
 }
 const advCount=()=>Object.keys(save.adv.o||{}).length;
 const advSkinIdx=()=>OUTFITS.findIndex(o=>o.id===ADV_SKIN);
+const ADV_GUN='Sceptre de Givre',advGunIdx=()=>WEAPONS.findIndex(w=>w.name===ADV_GUN);
 const advSkinOwned=()=>!!save.skinsOwned[ADV_SKIN];
 function advSkinReady(t){t=t||advDate();return t.y>ADV_YEAR||(t.y===ADV_YEAR&&t.m===12&&t.d>=25)}
+function advGrantGun(){                                                  // l'arme exclusive vient avec le skin
+  if(advSkinOwned()&&advGunIdx()>=0&&!save.own[ADV_GUN]){save.own[ADV_GUN]=true;persist()}
+}
+function advStartGear(){                                                 // le Gardien de Noël démarre chaque partie avec son Sceptre de Givre (50 charges)
+  if(training||(typeof NM!=='undefined'&&NM.on)||!advSkinOwned()||save.look.outfit!==advSkinIdx()) return;
+  advGrantGun();const wi=advGunIdx();if(wi<0) return;
+  player.gun={w:wi,ammo:50,time:0,a0:50,t0:0};player.w=wi;
+}
 const advSkinOK=()=>save.adv.y===ADV_YEAR&&advCount()>=ADV_MIN;
 function advCanOpen(day){const t=advDate();return advPhase(t)==='open'&&day>=1&&day<=25&&day<=t.d&&!save.adv.o[day]}
 function advNotif(){                                                     // pastille rouge dans le menu : une case à ouvrir ou le skin à réclamer
@@ -68,8 +77,8 @@ function advClaimSkin(){
   if(advSkinOwned()){const L=save.look;L.outfit=i;L.top=L.pants=L.hat=L.shoes=null;prevO=-1;persist();sfx('click');ADV.msg='Gardien de Noël équipé !';ADV.msgT=140;return}
   if(!advSkinReady(t)){ADV.msg='Le skin se réclame à partir du 25 décembre';ADV.msgT=140;sfx('hurt');return}
   if(!advSkinOK()){ADV.msg='Il fallait ouvrir '+ADV_MIN+' cases minimum : rendez-vous l\'année prochaine';ADV.msgT=180;sfx('hurt');return}
-  save.skinsOwned[ADV_SKIN]=true;const L=save.look;L.outfit=i;L.top=L.pants=L.hat=L.shoes=null;prevO=-1;persist();sfx('buy');
-  advPop('SKIN EXCLUSIF DÉBLOQUÉ','GARDIEN DE NOËL 2026  ·  équipé dans PERSONNALISATION › FÊTES','#9fd8ff');
+  save.skinsOwned[ADV_SKIN]=true;save.own[ADV_GUN]=true;const L=save.look;L.outfit=i;L.top=L.pants=L.hat=L.shoes=null;prevO=-1;persist();sfx('buy');
+  advPop('SKIN EXCLUSIF DÉBLOQUÉ','GARDIEN DE NOËL 2026  ·  + arme exclusive : SCEPTRE DE GIVRE  ·  skin équipé (PERSONNALISATION › FÊTES)','#9fd8ff');
 }
 
 // ----- écran du calendrier -----
@@ -97,7 +106,7 @@ function advDoor(x,y,w,h,day){
   ctx.textAlign='left';
 }
 function drawAdvent(){
-  advRoll();advSync();
+  advRoll();advSync();advGrantGun();
   const t=advDate(),ph=advPhase(t),L=save.look,n=advCount(),i=advSkinIdx();
   ctx.fillStyle='#000000d8';ctx.fillRect(0,0,W,H);ctx.textAlign='left';barbed(0,W,12,.8);
   ctx.fillStyle='#000';ctx.font='400 38px '+TITLE;ctx.fillText('CALENDRIER DE L\'AVENT',43,61);ctx.fillStyle='#e9e1d0';ctx.fillText('CALENDRIER DE L\'AVENT',40,58);ctx.fillStyle='#7a2c1c';ctx.fillRect(40,66,200,3);
@@ -107,29 +116,30 @@ function drawAdvent(){
   const gw=104,gh=62,gx=40,gy=98,pad=8;
   for(let d=1;d<=25;d++){const c=(d-1)%5,r=Math.floor((d-1)/5);advDoor(gx+c*(gw+pad),gy+r*(gh+pad),gw,gh,d)}
   // vitrine du skin exclusif
-  const px=612,py=88,pw=308,ph2=374,own=advSkinOwned();
+  const px=612,py=88,pw=308,ph2=380,own=advSkinOwned();
   panel(px,py,pw,ph2,{grunge:.8,norivets:true,edge:own?'#9fd8ff':'#4a3a2e'});
   const g=ctx.createRadialGradient(px+pw/2,py+200,10,px+pw/2,py+200,170);g.addColorStop(0,'rgba(120,200,255,.28)');g.addColorStop(1,'rgba(120,200,255,0)');ctx.fillStyle=g;ctx.fillRect(px+1,py+1,pw-2,ph2-2);
   ctx.fillStyle='#9fd8ff';ctx.font='700 14px '+FONT;ctx.textAlign='center';ctx.fillText('SKIN EXCLUSIF  ·  AVENT 2026',px+pw/2,py+22);
   ctx.fillStyle='#f2efe8';ctx.font='400 26px '+TITLE;ctx.fillText(L.sex==='f'?'GARDIENNE DE NOËL':'GARDIEN DE NOËL',px+pw/2,py+50,pw-20);
   ctx.save();ctx.beginPath();ctx.rect(px+2,py+56,pw-4,214);ctx.clip();
   {const kp=prevO,k0=[L.outfit,L.top,L.pants,L.hat,L.shoes];prevO=i;L.outfit=i;L.top=L.pants=L.hat=L.shoes=null;
-   menuP.x=px+pw/2;menuP.y=GROUND;menuP.face=1;menuP.aim=.04;menuP.w=MENU_GUN;menuP.cd=0;menuP.swing=0;menuP.step=0;menuP.muz0=menuP.muz1=0;
+   menuP.x=px+pw/2;menuP.y=GROUND;menuP.face=1;menuP.aim=.04;menuP.w=advGunIdx()>=0?advGunIdx():MENU_GUN;menuP.cd=0;menuP.swing=0;menuP.step=0;menuP.muz0=menuP.muz1=0;
    ctx.translate(px+pw/2,py+262);ctx.scale(1.9,1.9);ctx.translate(-(px+pw/2),-GROUND);drawSoldier(menuP);
    prevO=kp;[L.outfit,L.top,L.pants,L.hat,L.shoes]=k0}
   ctx.restore();
+  {const wi=advGunIdx();if(wi>=0){ctx.save();ctx.globalAlpha=own?1:.9;drawWeaponIcon(wi,px+pw-70,py+246,112,40);ctx.restore();ctx.fillStyle='#9fd8ff';ctx.font='700 11px '+FONT;ctx.textAlign='right';ctx.fillText('ARME EXCLUSIVE',px+pw-14,py+222);ctx.textAlign='center'}}
   ctx.fillStyle='#d8d2c8';ctx.font='500 14px '+FONT;ctx.textAlign='center';
   const ok=advSkinOK();
-  if(own) ctx.fillText('Débloqué : il est à toi pour toujours.',px+pw/2,py+290,pw-20);
-  else{ctx.fillText('Ouvre au moins '+ADV_MIN+' cases avant le 25 décembre',px+pw/2,py+286,pw-20);
-    for(let k=0;k<ADV_MIN;k++){const cx=px+pw/2+(k-(ADV_MIN-1)/2)*34;ctx.fillStyle=k<n?'#ffd45a':'#2a2522';ctx.strokeStyle=k<n?'#fff3b8':'#4a3a2e';ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,py+304,10,0,7);ctx.fill();ctx.stroke();
-      if(k<n){ctx.fillStyle='#5a3a00';ctx.font='700 13px '+FONT;ctx.fillText('✓',cx,py+309)}}}
+  if(own){ctx.fillText('Débloqué : il est à toi pour toujours.',px+pw/2,py+290,pw-20);ctx.fillStyle='#9fd8ff';ctx.fillText('Tu démarres chaque partie avec le Sceptre de Givre',px+pw/2,py+308,pw-20)}
+  else{ctx.fillText('Ouvre au moins '+ADV_MIN+' cases avant le 25 décembre',px+pw/2,py+286,pw-20);ctx.fillStyle='#9fd8ff';ctx.fillText('+ arme exclusive : Sceptre de Givre',px+pw/2,py+302,pw-20);
+    for(let k=0;k<ADV_MIN;k++){const cx=px+pw/2+(k-(ADV_MIN-1)/2)*34;ctx.fillStyle=k<n?'#ffd45a':'#2a2522';ctx.strokeStyle=k<n?'#fff3b8':'#4a3a2e';ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,py+324,10,0,7);ctx.fill();ctx.stroke();
+      if(k<n){ctx.fillStyle='#5a3a00';ctx.font='700 13px '+FONT;ctx.fillText('✓',cx,py+329)}}}
   let lab,act=advClaimSkin,dim=false,sub='';
   if(own){lab=L.outfit===i?'ÉQUIPÉ  ✓':'ÉQUIPER';dim=L.outfit===i}
   else if(advSkinReady(t)&&ok){lab='RÉCLAMER LE SKIN'}
   else if(advSkinReady(t)){lab='NON DISPONIBLE';dim=true;sub='moins de '+ADV_MIN+' cases ouvertes'}
   else{lab='LE 25 DÉCEMBRE';dim=true;sub=ok?'condition remplie !':'encore '+Math.max(0,ADV_MIN-n)+' case'+(ADV_MIN-n>1?'s':'')+' à ouvrir'}
-  btn(menuRects,px+20,py+ph2-52,pw-40,42,lab,{act,size:19,dim,sub});
+  btn(menuRects,px+20,py+ph2-46,pw-40,38,lab,{act,size:18,dim,sub});
   btn(menuRects,40,484,170,44,'RETOUR',{act:()=>state='menu',size:20});
   if(ADV.msgT>0){ADV.msgT--;ctx.fillStyle='#ffd45a';ctx.font='700 18px '+FONT;ctx.textAlign='left';ctx.fillText(ADV.msg.toUpperCase(),230,512,380)}
   else{ctx.fillStyle='#8a8178';ctx.font='500 14px '+FONT;ctx.textAlign='left';ctx.fillText('Cadeaux : argent, XP, tirages gratuits, boosts dorés. Le skin se réclame à partir du 25 décembre.',230,512,380)}

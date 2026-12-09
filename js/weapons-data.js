@@ -83,6 +83,9 @@ const power=w=>w.melee?w.dmg*1000/w.rate*(1+w.reach/200)*.45
  order.forEach((w,r)=>{w.lvl=2+Math.floor(r*23/(order.length-1));w.cost=Math.round((0.9*w.lvl*w.lvl+15)/5)*5});
  const gl=WEAPONS.find(w=>w.name==='Glock 17');gl.lvl=1;gl.cost=0;   // arme à feu de départ : tombe dans les caisses dès le début
  WEAPONS[0].lvl=1;WEAPONS[0].cost=0;}
+// V0.87 : arme EXCLUSIVE du skin Gardien de Noël (calendrier de l'Avent) : jamais en boutique, elle s'obtient avec le skin ; ses éclats de glace ralentissent les zombies
+G('SPÉCIAL','Sceptre de Givre','frost',22,125,.015,26,3,1,{col:'#aee9ff',size:3,ice:true,excl:true});
+{const fw=WEAPONS[WEAPONS.length-1];fw.lvl=1;fw.cost=0;fw.pal=PALS[0]}
 WEAPONS.forEach(w=>{w.hs=w.hands?.45:w.oneHand?.5:w.melee?.55:({pistol:.5,revolver:.5,deagle:.5,nailgun:.5,smg:.42,barrett:.34,launcher:.34,minigun:.36,crossbow:.4,bow:.42,flamer:.38}[w.kind]||.4)});
 const MENU_GUN=WEAPONS.findIndex(w=>w.name==='AK-47');
 const menuP={x:0,y:0,face:1,aim:0,w:MENU_GUN,melee:MENU_GUN,cd:0,swing:0,step:0,muz0:0,muz1:0,hand:0,hp:1,maxhp:1,hurtCd:0,gun:null};   // soldat de décor des menus : JAMAIS le vrai joueur (sinon l'arme en main changeait en pleine partie)
