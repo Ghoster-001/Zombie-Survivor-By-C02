@@ -42,6 +42,7 @@ Ou télécharge le dépôt et ouvre `index.html` dans un navigateur moderne (le 
 Changer de version : `python3 tools/bump-version.py 0.78` (met à jour `GAME_VERSION` et le `?v=` des scripts pour éviter les fichiers périmés en cache).
 
 ## Contenu
+- **Signature By C02 (V0.95)** : éditeur « By C02 » sur l'installateur Windows et l'APK
 - **Applications Windows (.exe) et Android (APK) (V0.94)** : compilées par GitHub à chaque release (`.github/workflows/build-apps.yml`, voir `docs/APPS.md`) ; nouveau bouton du calendrier de l'Avent
 - **Anti-triche v1.3 et petits boutons (V0.93)** : calendrier, skin et armes exclusives contrôlés ; coffre sans retard ; nouveautés, mise à jour, langue, plein écran et quitter en petites icônes
 - **INSTALLER toujours visible (V0.92)** : explique la marche à suivre selon l'appareil (installé, fichier local, iPhone, navigateur)

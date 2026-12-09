@@ -78,7 +78,7 @@ jobs:
           else
             echo "Pas de clé de signature enregistrée : clé temporaire (l'APK s'installe, mais une mise à jour demandera de désinstaller l'ancienne version)"
             ALIAS=c02; PASS=c02-temp-key
-            keytool -genkeypair -keystore ks.jks -alias $ALIAS -keyalg RSA -keysize 2048 -validity 10000 -storepass $PASS -keypass $PASS -dname "CN=C02 Team"
+            keytool -genkeypair -keystore ks.jks -alias $ALIAS -keyalg RSA -keysize 2048 -validity 10000 -storepass $PASS -keypass $PASS -dname "CN=By C02, OU=C02 Team, O=By C02"
           fi
           mkdir -p ../out
           "$ANDROID_HOME/build-tools/$BT/apksigner" sign --ks ks.jks --ks-key-alias "$ALIAS" --ks-pass "pass:$PASS" --key-pass "pass:$PASS" --out "../out/The-Infected-Grounds-$VER.apk" aligned.apk
