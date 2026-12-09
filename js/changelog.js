@@ -1,6 +1,8 @@
 // ===== V0.90 : journal des versions + page « NOUVEAUTÉS » (affichée à la première ouverture après une mise à jour, automatique ou manuelle) =====
 // À CHAQUE VERSION : ajouter une entrée EN TÊTE de CHANGES (la page lit ce tableau ; docs/releases/vX.XX.md reste le texte de la release GitHub).
 const CHANGES=[
+ {v:'0.91',t:'Correctif iPhone : touches décalées',l:[
+  'Calendrier de l\'Avent et page Nouveautés : sur les écrans larges (iPhone, téléphones récents), le toucher tombait à côté de la case visée. C\'est corrigé.']},
  {v:'0.90',t:'Hors ligne, installation et page Nouveautés',l:[
   'Le jeu fonctionne maintenant sans connexion : une fois ouvert en ligne, tout est gardé sur ton appareil.',
   'Installable sur n\'importe quel appareil (téléphone, tablette, PC) : bouton INSTALLER dans le menu.',

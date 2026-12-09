@@ -42,6 +42,7 @@ Ou télécharge le dépôt et ouvre `index.html` dans un navigateur moderne (le 
 Changer de version : `python3 tools/bump-version.py 0.78` (met à jour `GAME_VERSION` et le `?v=` des scripts pour éviter les fichiers périmés en cache).
 
 ## Contenu
+- **Correctif écrans larges (V0.91)** : le toucher du calendrier de l'Avent était décalé sur iPhone, corrigé
 - **Hors ligne, installation, Nouveautés (V0.90)** : service worker (`sw.js`) pour jouer sans connexion, bouton INSTALLER (Chrome/Edge/Android, aide iPhone/Safari/Firefox), page « Nouveautés » à chaque mise à jour (journal dans `js/changelog.js` : ajouter une entrée à chaque version)
 - **Calendrier jusqu'au 1er janvier (V0.89)** : 32 cases ; la case du 26 décembre donne la **Canne Lance-Rennes** (renne explosif au nez rouge qui lance 2 cadeaux, 1 munition, rare dans les caisses du ciel)
 - **Gardien de Noël complet (V0.88)** : animations propres au personnage, versions homme/femme/exagérées, arme exclusive **Sceptre de Givre** (tirs glacés qui ralentissent les zombies)
