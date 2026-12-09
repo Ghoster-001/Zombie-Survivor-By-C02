@@ -35,13 +35,14 @@ Ou télécharge le dépôt et ouvre `index.html` dans un navigateur moderne (le 
 | `anticheat`, `vault` | C02 Anti-Cheat et coffre chiffré de la sauvegarde |
 | `events`, `items-shop`, `audio`, `gameplay`, `update`, `render2d` | événements, boutique, sons, combat, boucle de jeu, rendu 2D |
 | `ui-theme`, `xmas-theme`, `weapon-art`, `boosts`, `controls`, `nightmare`, `playhub` | interface, armes dessinées, boosts, commandes tactiles/manettes, Nightmare, page Jouer |
-| `advent` | calendrier de l'Avent (1er → 25 décembre) et skin exclusif Gardien de Noël |
+| `advent` | calendrier de l'Avent (1er décembre → 1er janvier) et skin exclusif surprise |
 | `multiplayer`, `remote-play`, `profile`, `updater` | multijoueur 2D, écran partagé, profil, mises à jour |
 | `main` | optimisations et démarrage |
 
 Changer de version : `python3 tools/bump-version.py 0.78` (met à jour `GAME_VERSION` et le `?v=` des scripts pour éviter les fichiers périmés en cache).
 
 ## Contenu
+- **Skin et arme de l'Avent secrets (V0.97)** : silhouette et « ? » jusqu'au déblocage
 - **Calendrier : surprises cachées (V0.96)** : « ? » sur les cases fermées, récompenses non dévoilées
 - **Signature By C02 (V0.95)** : éditeur « By C02 » sur l'installateur Windows et l'APK
 - **Applications Windows (.exe) et Android (APK) (V0.94)** : compilées par GitHub à chaque release (`.github/workflows/build-apps.yml`, voir `docs/APPS.md`) ; nouveau bouton du calendrier de l'Avent
@@ -50,8 +51,8 @@ Changer de version : `python3 tools/bump-version.py 0.78` (met à jour `GAME_VER
 - **Correctif écrans larges (V0.91)** : le toucher du calendrier de l'Avent était décalé sur iPhone, corrigé
 - **Hors ligne, installation, Nouveautés (V0.90)** : service worker (`sw.js`) pour jouer sans connexion, bouton INSTALLER (Chrome/Edge/Android, aide iPhone/Safari/Firefox), page « Nouveautés » à chaque mise à jour (journal dans `js/changelog.js` : ajouter une entrée à chaque version)
 - **Calendrier jusqu'au 1er janvier (V0.89)** : 32 cases ; une arme exclusive surprise est cachée dans l'une d'elles
-- **Gardien de Noël complet (V0.88)** : animations propres au personnage, versions homme/femme/exagérées, arme exclusive **Sceptre de Givre** (tirs glacés qui ralentissent les zombies)
-- **Calendrier de l'Avent (V0.87)** : 25 cases du 1er au 25 décembre (une surprise dans chaque case) ; une case s'ouvre à partir de son jour et reste ouvrable jusqu'au 25 ; **skin exclusif « Gardien de Noël »** pour tous ceux qui ouvrent au moins 3 cases, à réclamer à partir du 25 décembre 2026 ; la date de référence est protégée (horloge reculée ignorée, heure du serveur en ligne)
+- **Skin exclusif de l'Avent complet (V0.88)** : animations propres au personnage, versions homme/femme/exagérées, arme exclusive qui l'accompagne
+- **Calendrier de l'Avent (V0.87)** : 25 cases du 1er au 25 décembre (une surprise dans chaque case) ; une case s'ouvre à partir de son jour et reste ouvrable jusqu'au 25 ; **skin exclusif surprise** pour tous ceux qui ouvrent au moins 3 cases, à réclamer à partir du 25 décembre 2026 ; la date de référence est protégée (horloge reculée ignorée, heure du serveur en ligne)
 - **iPhone (V0.87)** : le son passe même avec le commutateur silencieux, le volume de la musique fonctionne, bouton d'aide « Sur l'écran d'accueil » à la place du plein écran (absent sur iPhone), jeu installable en plein écran avec icône (manifeste + balises Apple)
 - Couteau en arme principale, armes à feu trouvées dans des caisses larguées du ciel (munitions ou durée limitée)
 - ~100 armes à débloquer par niveau et par prix, 4 améliorations par arme, skins de couleur

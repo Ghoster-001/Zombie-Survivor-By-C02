@@ -134,18 +134,24 @@ function drawAdvent(){
   panel(px,py,pw,ph2,{grunge:.8,norivets:true,edge:own?'#9fd8ff':'#4a3a2e'});
   const g=ctx.createRadialGradient(px+pw/2,py+200,10,px+pw/2,py+200,170);g.addColorStop(0,'rgba(120,200,255,.28)');g.addColorStop(1,'rgba(120,200,255,0)');ctx.fillStyle=g;ctx.fillRect(px+1,py+1,pw-2,ph2-2);
   ctx.fillStyle='#9fd8ff';ctx.font='700 14px '+FONT;ctx.textAlign='center';ctx.fillText('SKIN EXCLUSIF  ·  AVENT 2026',px+pw/2,py+22);
-  ctx.fillStyle='#f2efe8';ctx.font='400 26px '+TITLE;ctx.fillText(L.sex==='f'?'GARDIENNE DE NOËL':'GARDIEN DE NOËL',px+pw/2,py+50,pw-20);
+  ctx.fillStyle='#f2efe8';ctx.font='400 26px '+TITLE;ctx.fillText(own?(L.sex==='f'?'GARDIENNE DE NOËL':'GARDIEN DE NOËL'):'? ? ?  SECRET  ? ? ?',px+pw/2,py+50,pw-20);
   ctx.save();ctx.beginPath();ctx.rect(px+2,py+56,pw-4,214);ctx.clip();
+  if(!own){                                                              // skin secret : silhouette sombre et point d'interrogation, révélé à la réclamation
+    const cx=px+pw/2,pu=.5+.5*Math.sin(tick*.06);ctx.fillStyle='#0b1220';ctx.strokeStyle='rgba(159,216,255,'+(.35+.3*pu).toFixed(2)+')';ctx.lineWidth=2.5;
+    ctx.beginPath();ctx.arc(cx,py+110,26,0,7);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(cx-34,py+150);ctx.quadraticCurveTo(cx,py+132,cx+34,py+150);ctx.lineTo(cx+40,py+250);ctx.lineTo(cx-40,py+250);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.beginPath();ctx.moveTo(cx-30,py+86);ctx.quadraticCurveTo(cx-8,py+56,cx+34,py+84);ctx.lineTo(cx+26,py+96);ctx.lineTo(cx-26,py+96);ctx.closePath();ctx.fill();ctx.stroke();    // bonnet
+    ctx.textAlign='center';ctx.font='400 80px '+TITLE;ctx.fillStyle='rgba(255,212,90,'+(.75+.25*pu).toFixed(2)+')';ctx.strokeStyle='#000';ctx.lineWidth=5;ctx.strokeText('?',cx,py+205);ctx.fillText('?',cx,py+205);
+  } else
   {const kp=prevO,k0=[L.outfit,L.top,L.pants,L.hat,L.shoes];prevO=i;L.outfit=i;L.top=L.pants=L.hat=L.shoes=null;
    menuP.x=px+pw/2;menuP.y=GROUND;menuP.face=1;menuP.aim=.04;menuP.w=advGunIdx()>=0?advGunIdx():MENU_GUN;menuP.cd=0;menuP.swing=0;menuP.step=0;menuP.muz0=menuP.muz1=0;
    ctx.translate(px+pw/2,py+262);ctx.scale(1.9,1.9);ctx.translate(-(px+pw/2),-GROUND);drawSoldier(menuP);
    prevO=kp;[L.outfit,L.top,L.pants,L.hat,L.shoes]=k0}
   ctx.restore();
-  {const wi=advGunIdx();if(wi>=0){ctx.save();ctx.globalAlpha=own?1:.9;drawWeaponIcon(wi,px+pw-70,py+246,112,40);ctx.restore();ctx.fillStyle='#9fd8ff';ctx.font='700 11px '+FONT;ctx.textAlign='right';ctx.fillText('ARME EXCLUSIVE',px+pw-14,py+222);ctx.textAlign='center'}}
+  {const wi=advGunIdx();if(!own){ctx.fillStyle='#9fd8ff';ctx.font='700 11px '+FONT;ctx.textAlign='right';ctx.fillText('ARME EXCLUSIVE',px+pw-14,py+222);ctx.textAlign='center';panel(px+pw-110,py+228,96,40,{norivets:true,edge:'#4a3a2e'});ctx.fillStyle='rgba(255,212,90,.9)';ctx.font='400 30px '+TITLE;ctx.fillText('?',px+pw-62,py+258)}else if(wi>=0){ctx.save();ctx.globalAlpha=own?1:.9;drawWeaponIcon(wi,px+pw-70,py+246,112,40);ctx.restore();ctx.fillStyle='#9fd8ff';ctx.font='700 11px '+FONT;ctx.textAlign='right';ctx.fillText('ARME EXCLUSIVE',px+pw-14,py+222);ctx.textAlign='center'}}
   ctx.fillStyle='#d8d2c8';ctx.font='500 14px '+FONT;ctx.textAlign='center';
   const ok=advSkinOK();
   if(own){ctx.fillText('Débloqué : il est à toi pour toujours.',px+pw/2,py+290,pw-20);ctx.fillStyle='#9fd8ff';ctx.fillText('Tu démarres chaque partie avec le Sceptre de Givre',px+pw/2,py+308,pw-20)}
-  else{ctx.fillText('Ouvre au moins '+ADV_MIN+' cases avant le 25 décembre',px+pw/2,py+286,pw-20);ctx.fillStyle='#9fd8ff';ctx.fillText('+ arme exclusive : Sceptre de Givre',px+pw/2,py+302,pw-20);
+  else{ctx.fillText('Ouvre au moins '+ADV_MIN+' cases avant le 25 décembre',px+pw/2,py+286,pw-20);ctx.fillStyle='#9fd8ff';ctx.fillText('+ une arme exclusive',px+pw/2,py+302,pw-20);
     for(let k=0;k<ADV_MIN;k++){const cx=px+pw/2+(k-(ADV_MIN-1)/2)*34;ctx.fillStyle=k<n25?'#ffd45a':'#2a2522';ctx.strokeStyle=k<n25?'#fff3b8':'#4a3a2e';ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,py+324,10,0,7);ctx.fill();ctx.stroke();
       if(k<n25){ctx.fillStyle='#5a3a00';ctx.font='700 13px '+FONT;ctx.fillText('✓',cx,py+329)}}}
   let lab,act=advClaimSkin,dim=false,sub='';

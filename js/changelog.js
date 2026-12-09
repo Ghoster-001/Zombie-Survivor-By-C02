@@ -1,6 +1,9 @@
 // ===== V0.90 : journal des versions + page « NOUVEAUTÉS » (affichée à la première ouverture après une mise à jour, automatique ou manuelle) =====
 // À CHAQUE VERSION : ajouter une entrée EN TÊTE de CHANGES (la page lit ce tableau ; docs/releases/vX.XX.md reste le texte de la release GitHub).
 const CHANGES=[
+ {v:'0.97',t:'Skin et arme de l\'Avent secrets',l:[
+  'Le skin et l\'arme exclusive du calendrier sont maintenant cachés (silhouette et « ? ») jusqu\'à ce que tu les débloques.',
+  'Ils n\'apparaissent plus ni dans l\'arsenal ni dans les notes de version avant d\'être gagnés.']},
  {v:'0.96',t:'Calendrier : surprises cachées',l:[
   'Les cases fermées du calendrier de l\'Avent affichent un « ? » : plus de récompense dévoilée avant l\'ouverture.',
   'L\'arme surprise reste cachée dans l\'arsenal tant que tu ne l\'as pas gagnée.']},
@@ -26,12 +29,12 @@ const CHANGES=[
  {v:'0.89',t:'Calendrier jusqu\'au 1er janvier + une surprise',l:[
   'Le calendrier de l\'Avent passe à 32 cases : jusqu\'au 1er janvier.',
   'Une arme exclusive surprise est cachée dans une des nouvelles cases. À toi de la trouver !']},
- {v:'0.88',t:'Gardien de Noël complet + Sceptre de Givre',l:[
-  'Skin Gardien de Noël adapté aux versions homme, femme et exagérées, avec ses propres animations.',
-  'Arme exclusive SCEPTRE DE GIVRE : ses tirs glacés ralentissent les zombies.']},
+ {v:'0.88',t:'Skin exclusif de l\'Avent complet',l:[
+  'Le skin exclusif existe en versions homme, femme et exagérées, avec ses propres animations.',
+  'Une arme exclusive l\'accompagne.']},
  {v:'0.87',t:'Calendrier de l\'Avent et skin exclusif',l:[
   'Calendrier de l\'Avent : une case par jour, avec une surprise dans chacune.',
-  'Skin exclusif Gardien de Noël pour ceux qui ouvrent au moins 3 cases avant le 25 décembre.',
+  'Un skin exclusif surprise pour ceux qui ouvrent au moins 3 cases avant le 25 décembre.',
   'iPhone : le son marche avec le mode silencieux, volume de la musique, aide d\'installation sur l\'écran d\'accueil.']},
  {v:'0.86',t:'Le jeu web devient 100 % 2D',l:[
   'La version 3D et VR quitte le jeu web : elle devient un projet séparé.',

@@ -678,7 +678,7 @@ function drawUpgrades(){
     ctx.fillStyle=on?'#fff':'#a89f94';ctx.font='700 14px '+FONT;ctx.textAlign='center';ctx.fillText(c,x+tw/2,y+17,tw-8);
   });
   ctx.textAlign='left';
-  const list=[];WEAPONS.forEach((w,i)=>{if(w.cat===CAT[upCat]&&!(w.rare&&!save.own[w.name])) list.push(i)});   // l'arme surprise du calendrier reste cachée tant qu'on ne l'a pas
+  const list=[];WEAPONS.forEach((w,i)=>{if(w.cat===CAT[upCat]&&!((w.rare||w.excl)&&!save.own[w.name])) list.push(i)});   // l'arme surprise du calendrier reste cachée tant qu'on ne l'a pas
   list.sort((p,q)=>WEAPONS[p].lvl-WEAPONS[q].lvl||p-q);
   const pages=Math.max(1,Math.ceil(list.length/5)); if(upPage>=pages) upPage=0;
   const cw=168,gap=10,x0=40;
