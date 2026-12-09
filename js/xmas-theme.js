@@ -108,6 +108,7 @@ function drawMenuBody(){
   if(state==='shop'){drawShop();return}
   if(state==='custom'){drawCustom();return}
   if(state==='advent'){drawAdvent();return}
+  if(state==='whatsnew'){drawWhatsNew();return}
   if(SET.fete&&state==='menu') menuTree();
   // silhouette du soldat à droite (dessin original)
   menuP.x=720;menuP.y=GROUND;menuP.face=-1;menuP.aim=Math.PI+.1;menuP.w=MENU_GUN;menuP.cd=0;menuP.swing=0;
@@ -152,6 +153,11 @@ function drawMenuBody(){
      ctx.textAlign='center';ctx.font='700 17px '+FONT;ctx.fillStyle=hot?'#fff':'#f2efe8';ctx.fillText('TIRAGE',cx,cy+r+24);
      if(fr){const pu=1+.12*Math.sin(tick*.15);ctx.fillStyle='#d62d2d';ctx.beginPath();ctx.arc(cx+r-4,cy-r+8,11*pu,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.font='900 15px '+FONT;ctx.fillText('!',cx+r-4,cy-r+13)}
      ctx.textAlign='left'}
+    btn(menuRects,W-220,270,180,46,'NOUVEAUTÉS',{act:()=>wnOpen(''),size:16,sub:'V'+GAME_VERSION+(PWA.ready?' · hors ligne ✔':'')});
+    if(!STANDALONE&&/^https?:$/.test(location.protocol)){
+      btn(menuRects,W-220,324,180,46,'INSTALLER',{act:pwaInstall,size:16,sub:PWA.defer?'hors ligne · tous appareils':'comment faire'});
+      if(iosHintT>0&&!IOS){iosHintT--;const bx=W-460,by=H-250,bw=420,bh=140;panel(bx,by,bw,bh,{norivets:true,edge:'#ffd45a'});ctx.textAlign='left';ctx.fillStyle='#ffd45a';ctx.font='700 16px '+FONT;ctx.fillText('INSTALLER LE JEU (HORS LIGNE)',bx+14,by+26,bw-28);
+        ctx.fillStyle='#e9e1d0';ctx.font='500 14px '+FONT;['Chrome / Edge : icône « Installer » dans la barre d\'adresse','Android : menu ⋮ › « Installer l\'application »','Safari Mac : Fichier › « Ajouter au Dock »','Le jeu s\'ouvre ensuite comme une application, sans connexion.'].forEach((t,k)=>ctx.fillText(t,bx+14,by+50+k*22,bw-28))}}
     {const u=UPD,lab=u.status==='avail'?'INSTALLER V'+u.latest:u.status==='check'?'RECHERCHE…':'MISE À JOUR',
        sub=u.status==='avail'?'nouvelle version !':u.status==='ok'?'à jour ✔ V'+GAME_VERSION:u.status==='err'?(u.msg||'impossible'):u.status==='check'?'patiente…':'rechercher';
      btn(menuRects,W-220,H-158,180,46,lab,{act:()=>u.status==='avail'?updApply():updCheck(true),size:16,sub,dim:u.status==='check'});

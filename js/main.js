@@ -35,7 +35,7 @@ function loop(t){
   if(steps>=4) acc=0;else if(acc<-STEP/2) acc=0;
   const menuOnly=FXF.anim===0&&MENU_STATES.includes(state)&&state!=='pause'&&state!=='over'&&!(state==='wheel'&&wheel.spin);
   if(state!==lastUiState){if(state==='menu') updCheck(false);lastUiState=state;uiDirty=true}
-  if(state==='menu'&&window.__updNotice){const n=window.__updNotice;window.__updNotice=null;flash('MISE À JOUR INSTALLÉE : V'+n[0]+' → V'+n[1]+' · progression conservée')}
+  if(state==='menu'&&window.__updNotice){const n=window.__updNotice;window.__updNotice=null;if(wnOpen(n[0])){}else flash('MISE À JOUR INSTALLÉE : V'+n[0]+' → V'+n[1]+' · progression conservée')}
   const skipMenu=menuOnly&&!uiDirty&&t-lastDrawT<250;                  // animations coupées : les menus ne se redessinent qu'au besoin
   if(drawDebt>=iv-1&&(steps>0||interp)&&!skipMenu){
     uiDirty=false;

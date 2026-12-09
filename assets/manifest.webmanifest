@@ -19,5 +19,15 @@
    "type": "image/png",
    "purpose": "any"
   }
- ]
+ ],
+ "id": "../index.html",
+ "lang": "fr",
+ "categories": [
+  "games"
+ ],
+ "display_override": [
+  "fullscreen",
+  "standalone"
+ ],
+ "description": "Jeu de survie contre des zombies, jouable hors ligne."
 }
