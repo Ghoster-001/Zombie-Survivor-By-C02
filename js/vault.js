@@ -434,14 +434,14 @@ function updateRot(){rotEl.style.display='none'}
 
 // --- Caisses larguées du ciel : seule source d'armes à feu en partie. Munitions (5 à 100) OU durée (10 à 40 s) ---
 // Seules les armes à feu déjà achetées peuvent tomber dans une caisse
-const ownedGuns=()=>WEAPONS.map((w,i)=>i).filter(i=>!WEAPONS[i].melee&&isOwned(i));
+const ownedGuns=()=>WEAPONS.map((w,i)=>i).filter(i=>!WEAPONS[i].melee&&!WEAPONS[i].rare&&isOwned(i));
 const crateX=()=>{let cx=camX;if(mpHost()){const ps=targets();cx=ps[rndInt(ps.length)].p.x-W/2}const a=Math.max(70,cx-300),b=Math.min(WORLD_W-70,cx+W+300);return a+rnd()*(b-a)};   // tombent autour de l'écran, parfois hors champ (voir les flèches)
 function spawnCrate(){
   if(NM.on&&!MP.on) return false;                                // Nightmare solo : les armes viennent de ta sélection, pas des caisses
   // caisse d'arme : tirage uniforme parmi les armes à feu débloquées → chacune a 100 % / (nombre d'armes) de chances
   const pool=ownedGuns(),k=rndInt(pool.length),byTime=rnd()<.5;
   const c={x:crateX(),y:-30,vy:0,landed:false,age:0,ph:rnd()*6,w:pool[k],ammo:byTime?0:5+rndInt(96),time:byTime?(10+rndInt(31))*1000:0};
-  crates.push(c);flashG('CAISSE LARGUÉE !');return true;
+  advCaneRoll(c);crates.push(c);flashG('CAISSE LARGUÉE !');return true;
 }
 // caisse métallique : soin ou armure (50 / 50), tombe séparément des caisses d'armes et reste 3 fois plus longtemps
 const SUP_LIFE=66000;

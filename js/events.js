@@ -3,7 +3,7 @@ let xmasT=0,sleighs=[],goodStreak=0;
 function xmasReset(){xmasT=25000+rnd()*20000;sleighs=[];goodStreak=0}
 let mgT=0,meT=0,magWave=false,cine=null,bloodSnow=0;
 const MAGE={n:'LE MAGICIEN SANGLANT',hp:3000};
-const lowPool=()=>WEAPONS.map((w,i)=>i).filter(i=>!WEAPONS[i].melee&&WEAPONS[i].lvl<=10);   // armes de bas niveau (le boss reste dur)
+const lowPool=()=>WEAPONS.map((w,i)=>i).filter(i=>!WEAPONS[i].melee&&!WEAPONS[i].rare&&WEAPONS[i].lvl<=10);   // armes de bas niveau (le boss reste dur)
 function startMagicianWave(){
   magWave=true;
   const hpMul=(1+0.18*(wave-1))*curDiff.hp*curMap.hp*mpMul(),dmgMul=(1+0.10*(wave-1))*curDiff.dmg;
@@ -50,7 +50,7 @@ function launchSleigh(force){
   if(evil&&magWave){const m=zombies.find(z=>z.mag);if(m&&m.hp>0){m.hp=Math.min(m.maxhp,m.hp+m.maxhp*.05);burst(m.x,m.y-90,'#a060ff',14)}}   // le magicien récupère 5 % de vie
 }
 function makeRareGift(c){                                            // arme rare : n'importe quelle arme à feu (même non débloquée), niveau d'amélioration et couleur aléatoires
-  const pool=WEAPONS.map((w,i)=>i).filter(i=>!WEAPONS[i].melee),byTime=rnd()<.5;
+  const pool=WEAPONS.map((w,i)=>i).filter(i=>!WEAPONS[i].melee&&!WEAPONS[i].rare),byTime=rnd()<.5;
   c.w=pool[rndInt(pool.length)];c.ammo=byTime?0:20+rndInt(81);c.time=byTime?(20+rndInt(31))*1000:0;
   const r=rndInt(100);c.gl=r<35?1:r<65?2:r<85?3:4;
   const sk=SKINS.filter(k=>k.id!=='orig'),wd=WOODS.filter(k=>k.id!=='orig');c.gs=sk[rndInt(sk.length)].id;c.gwd=wd[rndInt(wd.length)].id;
@@ -66,7 +66,7 @@ function dropFromSleigh(sl){
     return;
   }
   const c={x:sl.x,y:sl.y+20,vy:0,landed:false,age:0,ph:rnd()*6,w:0,ammo:0,time:0,gc:rndInt(4)};
-  const wcrate=pool=>{const byTime=rnd()<.5;c.w=pool[rndInt(pool.length)];c.ammo=byTime?0:5+rndInt(96);c.time=byTime?(10+rndInt(31))*1000:0};
+  const wcrate=pool=>{const byTime=rnd()<.5;c.w=pool[rndInt(pool.length)];c.ammo=byTime?0:5+rndInt(96);c.time=byTime?(10+rndInt(31))*1000:0;if(!magWave) advCaneRoll(c)};
   if(!SET.fete){                                                      // avion cargo : caisses de base du jeu (arme, soin, armure)
     const k=rndInt(3);if(k===0) wcrate(magWave?lowPool():ownedGuns());else c.sup=k===1?'heal':'shield';
     crates.push(c);sfx('click');return;

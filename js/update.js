@@ -35,20 +35,22 @@ function update(dt){
   // balles
   for(const b of bullets){
     const ox=b.ox!==undefined?b.ox:b.x,oy=b.ox!==undefined?b.oy:b.y;b.ox=undefined;     // départ du segment : la balle est testée sur tout son trajet, pas seulement à l'arrivée
-    b.x+=b.vx;b.y+=b.vy;b.life--;b.dist+=b.sp||0;
+    if(b.g) b.vy+=b.g;
+    b.x+=b.vx;b.y+=b.vy;b.life--;b.dist+=b.sp||0;if(b.gift) b.rot=(b.rot||0)+.25;
+    if(b.nohit>0){b.nohit--;continue}
     for(const z of zombies){
       if(b.hit.has(z)||z.hp<=0||z.emerge>0||z.inv) continue;
       const zh=z.hh||83*z.size,zw=z.hw||15*z.size;                 // boîte de touche = silhouette complète, haut de la tête compris
       const fw=z.hw?zw:zw*1.9,bk=z.hw?zw:zw*1.15,dd=z.dir>=0?1:-1;           // bras tendus devant : la boîte s'étend vers l'avant
       if(segBox(ox,oy,b.x,b.y,z.x-(dd>0?bk:fw),z.y-zh,z.x+(dd>0?fw:bk),z.y)){
-        if(b.aoe){explode(b.x,b.y,b.aoe,b.dmg);b.life=0;break}
+        if(b.aoe){boom(b,b.x,b.y);b.life=0;break}
         z.hp-=b.fall?b.dmg*Math.max(.3,1-.7*b.dist/b.range):b.dmg; b.hit.add(z); b.pierce--; burst(b.x,b.y,b.ice?'#bfefff':'#a22',b.ice?8:5);if(b.ice) z.chill=100;sfx('bhit');
         z.x+=Math.sign(b.vx)*3;
         if(b.pierce<=0){b.life=0;break}
       }
     }
   }
-  for(const b of bullets) if(b.aoe&&b.life>0&&b.y>GROUND){explode(b.x,GROUND,b.aoe,b.dmg);b.life=0}
+  for(const b of bullets) if(b.aoe&&b.life>0&&b.y>GROUND){boom(b,b.x,GROUND);b.life=0}
   pack(bullets,b=>b.life>0&&b.x>-50&&b.x<WORLD_W+50&&b.y<GROUND+30);
   // zombies
   const decoyE=ents.find(e=>e.k==='decoy'),TG=targets();

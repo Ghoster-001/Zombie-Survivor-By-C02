@@ -88,6 +88,7 @@ function drawCrates(){
 function buyWeapon(i){
   const w=WEAPONS[i];
   if(isOwned(i)){upSel=i;state='weapon';return}                       // arme possédée : page de détail (améliorations, couleur, équiper)
+  if(w.rare){flash('Arme exclusive : case du 26 décembre du calendrier de l\'Avent, puis elle tombe rarement du ciel');return}
   if(w.excl){flash('Arme exclusive : elle vient avec le skin Gardien de Noël (calendrier de l\'Avent)');return}
   if(curLevel()<w.lvl){flash(tr('Niveau {0} requis',w.lvl));return}
   if(save.bank<w.cost){flash('Pas assez d\'argent');return}
@@ -124,6 +125,13 @@ function explode(x,y,r,dmg){
   }
   fx.push({x,y,r,life:18});burst(x,y,'#ffb040',22);smokePuff(x,y-10,Math.min(10,4+Math.round(r/25)));sfx('boom');
   if(SET.shake) shake=Math.max(shake,10);
+}
+function boom(b,x,y){                                               // explosion d'un projectile ; le renne lance 2 cadeaux de part et d'autre de l'impact
+  explode(x,y,b.aoe,b.dmg);
+  if(!b.deer) return;
+  burst(x,y-10,'#e0262c',14);burst(x,y-10,'#3ac45a',10);burst(x,y-10,'#ffd45a',10);
+  for(const s of[-1,1]) bullets.push({x:x+s*8,y:Math.min(y,GROUND)-8,vx:s*3.4,vy:-5.2,g:.34,sp:0,dist:0,range:999,dmg:b.dmg*.7,pierce:1,life:140,l0:140,hit:new Set(),
+    col:s<0?'#e0262c':'#3ac45a',aoe:75,gift:true,nohit:10,rot:0,size:5});
 }
 function buyHp(){
   if(save.hpLvl>=MAX_UP) return;

@@ -122,6 +122,7 @@ function gunVoice(name,t){
     case 'Railgun':tone(t,.15,{f:200,f2:1500,type:'sine',vol:.3});tone(t+.14,.35,{f:1800,f2:90,type:'sawtooth',vol:.5,lp:3000});tone(t+.14,.5,{f:70,f2:25,vol:1.3});nz(t+.14,.22,{f:5000,type:'highpass',vol:.45,rev:.5});return true;
     case 'Fusil laser':tone(t,.16,{f:1800,f2:400,type:'square',vol:.3,lp:4000});tone(t,.18,{f:2600,f2:700,vol:.25});return true;
     case 'Fusil à plasma':tone(t,.3,{f:700,f2:120,type:'sawtooth',vol:.35,lp:2500});tone(t,.32,{f:1400,f2:260,vol:.2});nz(t,.12,{f:2500,f2:600,q:2,vol:.25});return true;
+    case 'Canne Lance-Rennes':tone(t,.3,{f:140,f2:50,vol:1});nz(t,.4,{f:800,f2:250,q:.7,vol:.7,rev:.3});for(let k=0;k<4;k++) tone(t+.05+k*.06,.22,{f:2400+k*330,f2:2200+k*330,type:'triangle',vol:.16,lp:7000,rev:.4});return true;
     case 'Sceptre de Givre':tone(t,.28,{f:2100,f2:950,type:'triangle',vol:.3,lp:6000,rev:.35});tone(t,.34,{f:3150,f2:1500,vol:.14,rev:.4});nz(t,.09,{f:7000,type:'highpass',q:2,vol:.16});return true;
     case 'Pistolet laser':tone(t,.1,{f:2600,f2:900,vol:.3});tone(t,.08,{f:3200,f2:1200,type:'square',vol:.12,lp:5000});return true;
     case 'M72 LAW':nz(t,.04,{f:2800,type:'highpass',vol:.5});nz(t+.02,.6,{f:1100,f2:350,q:.7,vol:.85,rev:.4});tone(t,.28,{f:115,f2:42,vol:1});return true;

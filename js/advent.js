@@ -1,4 +1,4 @@
-// ===== V0.87 : calendrier de l'Avent (1er → 25 décembre) + skin exclusif GARDIEN DE NOËL =====
+// ===== V0.87 : calendrier de l'Avent (1er décembre → 1er janvier : 32 cases ; V0.88 : case 26 = arme exclusive) + skin exclusif GARDIEN DE NOËL =====
 // Une case par jour, ouvrable à partir de son jour et jusqu'au 25 décembre (rattrapage possible).
 // Skin exclusif : 3 cases ouvertes minimum, réclamable à partir du 25 décembre 2026.
 const ADV_YEAR=2026,ADV_SKIN='noel26',ADV_MIN=3;
@@ -7,10 +7,13 @@ const ADV_R=[                                                            // cade
   {t:'xp',v:150},{t:'money',v:250},{t:'spin'},{t:'money',v:300},{t:'xp',v:200},
   {t:'money',v:350},{t:'gold'},{t:'money',v:400},{t:'xp',v:250},{t:'spin'},
   {t:'money',v:450},{t:'xp',v:300},{t:'money',v:500},{t:'spin'},{t:'money',v:600},
-  {t:'xp',v:400},{t:'gold'},{t:'money',v:800},{t:'money',v:1500},{t:'money',v:2500}];
+  {t:'xp',v:400},{t:'gold'},{t:'money',v:800},{t:'money',v:1500},{t:'money',v:2500},
+  {t:'gun'},{t:'money',v:500},{t:'xp',v:500},{t:'spin'},{t:'money',v:700},{t:'gold'},{t:'money',v:3000}];   // 26 déc. : arme exclusive · 27 → 31 déc. · 32 = 1er janvier
+const ADV_N=32,ADV_CANE='Canne Lance-Rennes',advCaneIdx=()=>WEAPONS.findIndex(w=>w.name===ADV_CANE);
+const advDayLab=d=>d<=31?String(d):'1 JAN',advDayDate=d=>d<=31?d+' décembre':'1er janvier';
 const ADV={off:0,fake:null,pop:null,popT:0,sel:0,msg:'',msgT:0,synced:false};
-const advRName=r=>r.t==='money'?'$'+r.v:r.t==='xp'?'+'+r.v+' XP':r.t==='spin'?'TIRAGE':'BOOST OR';
-const advRText=r=>r.t==='money'?'+$'+r.v+' ajoutés à ta banque':r.t==='xp'?'+'+r.v+' XP de niveau de jeu':r.t==='spin'?'Un tirage gratuit de la roulette du jour':'Un boost doré pour ta prochaine partie (niveau +2)';
+const advRName=r=>r.t==='money'?'$'+r.v:r.t==='xp'?'+'+r.v+' XP':r.t==='spin'?'TIRAGE':r.t==='gun'?'ARME':'BOOST OR';
+const advRText=r=>r.t==='money'?'+$'+r.v+' ajoutés à ta banque':r.t==='xp'?'+'+r.v+' XP de niveau de jeu':r.t==='spin'?'Un tirage gratuit de la roulette du jour':r.t==='gun'?'Arme exclusive : CANNE LANCE-RENNES (1 munition, tombe rarement du ciel)':'Un boost doré pour ta prochaine partie (niveau +2)';
 
 // Heure du serveur (en ligne) : empêche d'ouvrir les cases à l'avance en avançant l'horloge de l'appareil
 function advSync(){
@@ -25,15 +28,19 @@ function advDate(){                                                      // date
   const d=new Date(ts);return{y:d.getFullYear(),m:d.getMonth()+1,d:d.getDate()};
 }
 const advDayNum=t=>t.y*10000+t.m*100+t.d;
-function advPhase(t){                                                    // 'wait' (avant le 1er déc.) · 'open' (1 → 25 déc.) · 'over' (après le 25)
-  t=t||advDate();
-  if(t.y<ADV_YEAR||t.m<12) return 'wait';
-  return t.d<=25?'open':'over';
+function advIdx(t){                                                      // numéro de la dernière case ouvrable ce jour-là (0 avant le 1er déc., 32 le 1er janvier)
+  t=t||advDate();const n=advDayNum(t);
+  if(n<ADV_YEAR*10000+1201) return 0;
+  if(n<=ADV_YEAR*10000+1231) return t.d;
+  return n===(ADV_YEAR+1)*10000+101?ADV_N:99;
+}
+function advPhase(t){                                                    // 'wait' (avant le 1er déc.) · 'open' (1er déc. → 1er janv.) · 'over' (après)
+  const i=advIdx(t);return i===0?'wait':i<=ADV_N?'open':'over';
 }
 function advRoll(){                                                      // nouvelle année : le calendrier repart de zéro
-  const t=advDate(),a=save.adv;if(advPhase(t)==='open'&&a.y!==t.y){a.y=t.y;a.o={}}
+  const t=advDate(),a=save.adv;if(advPhase(t)==='open'&&a.y!==ADV_YEAR){a.y=ADV_YEAR;a.o={}}
 }
-const advCount=()=>Object.keys(save.adv.o||{}).length;
+const advCount=()=>Object.keys(save.adv.o||{}).length,advCount25=()=>Object.keys(save.adv.o||{}).filter(k=>k<=25).length;   // le skin ne compte que les cases du 1er au 25
 const advSkinIdx=()=>OUTFITS.findIndex(o=>o.id===ADV_SKIN);
 const ADV_GUN='Sceptre de Givre',advGunIdx=()=>WEAPONS.findIndex(w=>w.name===ADV_GUN);
 const advSkinOwned=()=>!!save.skinsOwned[ADV_SKIN];
@@ -46,29 +53,34 @@ function advStartGear(){                                                 // le G
   advGrantGun();const wi=advGunIdx();if(wi<0) return;
   player.gun={w:wi,ammo:50,time:0,a0:50,t0:0};player.w=wi;
 }
-const advSkinOK=()=>save.adv.y===ADV_YEAR&&advCount()>=ADV_MIN;
-function advCanOpen(day){const t=advDate();return advPhase(t)==='open'&&day>=1&&day<=25&&day<=t.d&&!save.adv.o[day]}
+function advCaneRoll(c){                                                 // caisse du ciel : rarement (3,5 %) la Canne Lance-Rennes, une seule munition, seulement si la case du 26 a été ouverte
+  const i=advCaneIdx();
+  if(i>=0&&save.own[ADV_CANE]&&!training&&!c.sup&&Math.random()<.035){c.w=i;c.ammo=1;c.time=0;return true}
+  return false}
+const advSkinOK=()=>save.adv.y===ADV_YEAR&&advCount25()>=ADV_MIN;
+function advCanOpen(day){const t=advDate();return advPhase(t)==='open'&&day>=1&&day<=ADV_N&&day<=advIdx(t)&&!save.adv.o[day]}
 function advNotif(){                                                     // pastille rouge dans le menu : une case à ouvrir ou le skin à réclamer
-  try{const t=advDate();if(advPhase(t)==='open'){for(let d=1;d<=t.d&&d<=25;d++) if(!save.adv.o[d]) return true}
+  try{const t=advDate();if(advPhase(t)==='open'){for(let d=1;d<=advIdx(t)&&d<=ADV_N;d++) if(!save.adv.o[d]) return true}
     return advSkinReady(t)&&advSkinOK()&&!advSkinOwned()}catch(e){return false}
 }
-const advVisible=()=>{try{const t=advDate();return (t.y>=ADV_YEAR&&t.m===12)||advNotif()}catch(e){return false}};
+const advVisible=()=>{try{const t=advDate();return advPhase(t)==='open'||advNotif()}catch(e){return false}};
 
 function advPop(title,sub,col){ADV.pop={title,sub,col:col||'#ffd45a'};ADV.popT=0}
 function advOpen(day){
   if(!advCanOpen(day)){
-    const t=advDate();ADV.msg=advPhase(t)==='wait'?'Le calendrier ouvre le 1er décembre':save.adv.o[day]?'Case déjà ouverte':advPhase(t)==='over'?'Le calendrier est terminé':'Pas encore : cette case s\'ouvre le '+day+' décembre';
+    const t=advDate();ADV.msg=advPhase(t)==='wait'?'Le calendrier ouvre le 1er décembre':save.adv.o[day]?'Case déjà ouverte':advPhase(t)==='over'?'Le calendrier est terminé':'Pas encore : cette case s\'ouvre le '+advDayDate(day);
     ADV.msgT=140;sfx('hurt');return}
   advRoll();const r=ADV_R[day-1],t=advDate();let txt=advRText(r);
   if(r.t==='money') save.bank+=r.v;
   else if(r.t==='xp') save.xp+=r.v;
   else if(r.t==='spin') save.daily.last=0;
+  else if(r.t==='gun'){save.own[ADV_CANE]=true}
   else{                                                                  // boost doré : seulement si aucun boost du jour n'attend, sinon l'équivalent en argent
     const ids=BKEYS();
     if(!save.daily.pend&&ids.length){const id=ids[Math.floor(Math.random()*ids.length)];save.daily.pend={id,gold:true};txt='Boost doré du jour : '+id.toUpperCase()+' (niveau +2 à ta prochaine partie)'}
     else{save.bank+=300;txt='+$300 (un boost du jour attend déjà)'}
   }
-  save.adv.o[day]=t.d;save.adv.seen=Math.max(save.adv.seen|0,Date.now());
+  save.adv.o[day]=t.d||1;save.adv.seen=Math.max(save.adv.seen|0,Date.now());
   persist();sfx('buy');
   advPop('CASE '+day+' OUVERTE',advRName(r)+'  ·  '+txt);
 }
@@ -83,10 +95,10 @@ function advClaimSkin(){
 
 // ----- écran du calendrier -----
 function advDoor(x,y,w,h,day){
-  const t=advDate(),open=!!save.adv.o[day],can=advCanOpen(day),today=advPhase(t)==='open'&&t.d===day,r=ADV_R[day-1];
+  const t=advDate(),open=!!save.adv.o[day],can=advCanOpen(day),today=advPhase(t)==='open'&&advIdx(t)===day,r=ADV_R[day-1];
   const hot=mouse.x>=x&&mouse.x<=x+w&&mouse.y>=y&&mouse.y<=y+h,pu=.5+.5*Math.sin(tick*.12);
   menuRects.push({x,y,w,h,act:()=>{ADV.sel=day;advOpen(day)}});
-  const base=day%2?'#7a1a1c':'#1f5a34';
+  const base=day>25?(day%2?'#1f3f6a':'#2a5a7a'):day%2?'#7a1a1c':'#1f5a34';
   if(open) panel(x,y,w,h,{top:'#1c2a1c',bot:'#0e160e',edge:'#4f7d3a',norivets:true});
   else if(can) panel(x,y,w,h,{top:hot?shade(base,.2):base,bot:shade(base,-.4),edge:today?'#ffd45a':hot?'#ff8a5a':'#a8553a',norivets:true});
   else panel(x,y,w,h,{top:'#26211e',bot:'#14100e',edge:'#3a2e26',norivets:true});
@@ -96,25 +108,26 @@ function advDoor(x,y,w,h,day){
     ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(x+w/2-5,y+2,3,h-4);
     ctx.fillStyle='#ffd45a';ctx.beginPath();ctx.ellipse(x+w/2-8,y+7,8,5,-.5,0,7);ctx.ellipse(x+w/2+8,y+7,8,5,.5,0,7);ctx.fill();ctx.fillStyle='#b8860b';ctx.beginPath();ctx.arc(x+w/2,y+8,3.5,0,7);ctx.fill()}
   ctx.textAlign='center';
-  if(open){ctx.fillStyle='#9fd18a';ctx.font='700 13px '+FONT;ctx.fillText('JOUR '+day,x+w/2,y+19);
-    ctx.fillStyle='#f2efe8';ctx.font='700 '+(advRName(r).length>7?15:20)+'px '+FONT;ctx.fillText(advRName(r),x+w/2,y+h/2+12,w-10);
+  if(open){ctx.fillStyle='#9fd18a';ctx.font='700 13px '+FONT;ctx.fillText(day>25?advDayLab(day):'JOUR '+day,x+w/2,y+19);
+    ctx.fillStyle='#f2efe8';ctx.font='700 '+(advRName(r).length>7?15:20)+'px '+FONT;ctx.fillText(advRName(r),x+w/2,y+h/2+(r.t==='gun'?10:12),w-10);
     ctx.fillStyle='#9fd18a';ctx.font='700 14px '+FONT;ctx.fillText('✓',x+w-12,y+17)}
   else{
     const lock=!can;ctx.fillStyle=lock?'#6b625b':'#fff';ctx.strokeStyle='#000';ctx.lineWidth=4;ctx.font='700 30px '+TITLE;
-    if(!lock){ctx.strokeText(day,x+w/2,y+h/2+16);ctx.fillText(day,x+w/2,y+h/2+16)}
-    else{ctx.fillText(day,x+w/2,y+h/2+4);ctx.fillStyle='#4a4038';ctx.fillRect(x+w/2-7,y+h-24,14,10);ctx.strokeStyle='#4a4038';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(x+w/2,y+h-24,5,Math.PI,0);ctx.stroke()}}
+    const dl=advDayLab(day);ctx.font='700 '+(dl.length>3?20:30)+'px '+TITLE;
+    if(!lock){ctx.strokeText(dl,x+w/2,y+h/2+16);ctx.fillText(dl,x+w/2,y+h/2+16)}
+    else{ctx.fillText(dl,x+w/2,y+h/2+4);ctx.fillStyle='#4a4038';ctx.fillRect(x+w/2-7,y+h-24,14,10);ctx.strokeStyle='#4a4038';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(x+w/2,y+h-24,5,Math.PI,0);ctx.stroke()}}
   ctx.textAlign='left';
 }
 function drawAdvent(){
   advRoll();advSync();advGrantGun();
-  const t=advDate(),ph=advPhase(t),L=save.look,n=advCount(),i=advSkinIdx();
+  const t=advDate(),ph=advPhase(t),L=save.look,n=advCount(),n25=advCount25(),i=advSkinIdx();
   ctx.fillStyle='#000000d8';ctx.fillRect(0,0,W,H);ctx.textAlign='left';barbed(0,W,12,.8);
   ctx.fillStyle='#000';ctx.font='400 38px '+TITLE;ctx.fillText('CALENDRIER DE L\'AVENT',43,61);ctx.fillStyle='#e9e1d0';ctx.fillText('CALENDRIER DE L\'AVENT',40,58);ctx.fillStyle='#7a2c1c';ctx.fillRect(40,66,200,3);
   ctx.textAlign='right';ctx.fillStyle='#e0a526';ctx.font='700 22px '+FONT;ctx.fillText('$'+save.bank,W-40,50);ctx.textAlign='left';
   ctx.fillStyle='#b9b1a6';ctx.font='500 15px '+FONT;
-  ctx.fillText(ph==='open'?'Aujourd\'hui : '+t.d+' décembre  ·  '+n+' case'+(n>1?'s':'')+' ouverte'+(n>1?'s':'')+' sur 25  ·  les cases manquées restent ouvrables jusqu\'au 25':ph==='wait'?'Le calendrier ouvre le 1er décembre.':'Le calendrier est terminé : '+n+' case'+(n>1?'s':'')+' ouverte'+(n>1?'s':'')+' sur 25.',40,86,620);
-  const gw=104,gh=62,gx=40,gy=98,pad=8;
-  for(let d=1;d<=25;d++){const c=(d-1)%5,r=Math.floor((d-1)/5);advDoor(gx+c*(gw+pad),gy+r*(gh+pad),gw,gh,d)}
+  ctx.fillText(ph==='open'?'Aujourd\'hui : '+advDayDate(advIdx(t))+'  ·  '+n+' case'+(n>1?'s':'')+' sur '+ADV_N+'  ·  cases manquées ouvrables jusqu\'au 1er janvier':ph==='wait'?'Le calendrier ouvre le 1er décembre.':'Le calendrier est terminé : '+n+' case'+(n>1?'s':'')+' ouverte'+(n>1?'s':'')+' sur '+ADV_N+'.',40,86,560);
+  const gw=86,gh=58,gx=40,gy=98,pad=8;
+  for(let d=1;d<=ADV_N;d++){const c=(d-1)%6,r=Math.floor((d-1)/6);advDoor(gx+c*(gw+pad),gy+r*(gh+pad-2),gw,gh,d)}
   // vitrine du skin exclusif
   const px=612,py=88,pw=308,ph2=380,own=advSkinOwned();
   panel(px,py,pw,ph2,{grunge:.8,norivets:true,edge:own?'#9fd8ff':'#4a3a2e'});
@@ -132,17 +145,17 @@ function drawAdvent(){
   const ok=advSkinOK();
   if(own){ctx.fillText('Débloqué : il est à toi pour toujours.',px+pw/2,py+290,pw-20);ctx.fillStyle='#9fd8ff';ctx.fillText('Tu démarres chaque partie avec le Sceptre de Givre',px+pw/2,py+308,pw-20)}
   else{ctx.fillText('Ouvre au moins '+ADV_MIN+' cases avant le 25 décembre',px+pw/2,py+286,pw-20);ctx.fillStyle='#9fd8ff';ctx.fillText('+ arme exclusive : Sceptre de Givre',px+pw/2,py+302,pw-20);
-    for(let k=0;k<ADV_MIN;k++){const cx=px+pw/2+(k-(ADV_MIN-1)/2)*34;ctx.fillStyle=k<n?'#ffd45a':'#2a2522';ctx.strokeStyle=k<n?'#fff3b8':'#4a3a2e';ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,py+324,10,0,7);ctx.fill();ctx.stroke();
-      if(k<n){ctx.fillStyle='#5a3a00';ctx.font='700 13px '+FONT;ctx.fillText('✓',cx,py+329)}}}
+    for(let k=0;k<ADV_MIN;k++){const cx=px+pw/2+(k-(ADV_MIN-1)/2)*34;ctx.fillStyle=k<n25?'#ffd45a':'#2a2522';ctx.strokeStyle=k<n25?'#fff3b8':'#4a3a2e';ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,py+324,10,0,7);ctx.fill();ctx.stroke();
+      if(k<n25){ctx.fillStyle='#5a3a00';ctx.font='700 13px '+FONT;ctx.fillText('✓',cx,py+329)}}}
   let lab,act=advClaimSkin,dim=false,sub='';
   if(own){lab=L.outfit===i?'ÉQUIPÉ  ✓':'ÉQUIPER';dim=L.outfit===i}
   else if(advSkinReady(t)&&ok){lab='RÉCLAMER LE SKIN'}
   else if(advSkinReady(t)){lab='NON DISPONIBLE';dim=true;sub='moins de '+ADV_MIN+' cases ouvertes'}
-  else{lab='LE 25 DÉCEMBRE';dim=true;sub=ok?'condition remplie !':'encore '+Math.max(0,ADV_MIN-n)+' case'+(ADV_MIN-n>1?'s':'')+' à ouvrir'}
+  else{lab='LE 25 DÉCEMBRE';dim=true;sub=ok?'condition remplie !':'encore '+Math.max(0,ADV_MIN-n25)+' case'+(ADV_MIN-n25>1?'s':'')+' à ouvrir'}
   btn(menuRects,px+20,py+ph2-46,pw-40,38,lab,{act,size:18,dim,sub});
   btn(menuRects,40,484,170,44,'RETOUR',{act:()=>state='menu',size:20});
   if(ADV.msgT>0){ADV.msgT--;ctx.fillStyle='#ffd45a';ctx.font='700 18px '+FONT;ctx.textAlign='left';ctx.fillText(ADV.msg.toUpperCase(),230,512,380)}
-  else{ctx.fillStyle='#8a8178';ctx.font='500 14px '+FONT;ctx.textAlign='left';ctx.fillText('Cadeaux : argent, XP, tirages gratuits, boosts dorés. Le skin se réclame à partir du 25 décembre.',230,512,380)}
+  else{ctx.fillStyle='#8a8178';ctx.font='500 14px '+FONT;ctx.textAlign='left';ctx.fillText('Argent, XP, tirages, boosts dorés · 26 déc. : arme exclusive · le skin se réclame à partir du 25 déc.',230,512,380)}
   if(ADV.pop){                                                           // fenêtre de récompense (un clic pour fermer)
     ADV.popT++;menuRects.length=0;menuRects.push({x:0,y:0,w:W,h:H,act:()=>{if(ADV.popT>12) ADV.pop=null}});
     ctx.fillStyle='rgba(0,0,0,.72)';ctx.fillRect(0,0,W,H);

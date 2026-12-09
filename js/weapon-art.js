@@ -377,7 +377,7 @@ const STY={
  'Poignard':['blade'],'Machette':['blade',{mach:true}],'Katana':['blade',{kat:true}],
 };
 const KIND_STYLE={pistol:'glock',revolver:'revolver',deagle:'deagle',nailgun:'nailgun',smg:'uzi',ak:'ak',m4:'ar',lmg:'saw',shotgun:'pump',dmr:'bolt',barrett:'barrett',minigun:'minigun',
-  crossbow:'crossbow',bow:'bow',flamer:'flamer',launcher:'rpg',rail:'rail',laser:'rail',frost:'frost',knife:'knife',blade:'blade',axe:'axe',bat:'bat',hammer:'hammer',chainsaw:'chainsaw',scythe:'scythe'};
+  crossbow:'crossbow',bow:'bow',flamer:'flamer',launcher:'rpg',rail:'rail',laser:'rail',frost:'frost',cane:'cane',knife:'knife',blade:'blade',axe:'axe',bat:'bat',hammer:'hammer',chainsaw:'chainsaw',scythe:'scythe'};
 ST.sawed=o=>{const Wd='#7a4a22';mrect(0,-9,48,7,2,'#2b2e33');mrect(0,-2,48,7,2,'#2b2e33');mrect(44,-9,5,14,1,'#444');mrect(-14,-9,16,14,3,'#2b2d31');wpoly([[-14,-6],[-34,4],[-30,18],[-14,8]],Wd);guard(-10,5,12,9,'#2b2d31')};
 ST.legs=o=>{const Wd='#8a5a2b';mrect(-6,-5,66,5,1.5,'#2b2e33');mrect(-6,1,54,5,1.5,'#2b2e33');mrect(56,-9,2.4,4,.5,'#ddd');mrect(-22,-8,26,15,3,'#2b2d31');wrect(14,3,26,9,3,Wd);wpoly([[-22,-4],[-40,3],[-37,17],[-22,8]],Wd);guard(-12,7,14,10,'#2b2d31')};
 ST.frost=o=>{                                                                       // Sceptre de Givre : canne de sucre d'orge givrée, cœur de cristal, étoile d'or
@@ -391,6 +391,17 @@ ST.frost=o=>{                                                                   
   ctx.fillStyle='#fff3b8';ctx.beginPath();ctx.arc(60,0,2,0,7);ctx.fill();
   mrect(-4,6,10,9,2,'#1b2f5a');guard(0,6,10,8,'#c4161c')};
 STY['Sceptre de Givre']=['frost'];
+ST.cane=o=>{                                                                         // Canne Lance-Rennes : gros tube de sucre d'orge, crosse en crochet, bouche dorée, nœud rouge
+  mrect(-22,-8,12,16,3,'#2a6a3a');mrect(-22,-8,4,16,2,'#3a8a4a');
+  for(let k=0;k<8;k++){const x=-10+k*8;mrect(x,-6.5,6,13,0,k%2?'#c4161c':'#f4f6fa')}
+  mrect(-10,-8.5,64,2.4,1,'#e8eef5');mrect(-10,6.1,64,2.4,1,'#e8eef5');
+  mrect(52,-9.5,7,19,2,'#e8b53a');mrect(57,-7,3,14,1,'#ffd45a');                                                  // bouche dorée
+  ctx.strokeStyle='#c4161c';ctx.lineWidth=5;ctx.lineCap='round';ctx.beginPath();ctx.arc(-26,5,9,-Math.PI/2,Math.PI*.9);ctx.stroke();
+  ctx.strokeStyle='#f4f6fa';ctx.lineWidth=2;ctx.setLineDash([3,4]);ctx.beginPath();ctx.arc(-26,5,9,-Math.PI/2,Math.PI*.9);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle='#e0262c';ctx.beginPath();ctx.arc(30,-11,3.2,0,7);ctx.fill();ctx.fillStyle='#ffb0b0';ctx.beginPath();ctx.arc(29,-12,1,0,7);ctx.fill();   // nez de renne
+  ctx.fillStyle='#8a5a30';ctx.fillRect(26,-14,2,3);ctx.fillRect(32,-14,2,3);
+  guard(0,8,10,8,'#c4161c')};
+STY['Canne Lance-Rennes']=['cane'];
 STY["Mare's Leg"]=['legs'];STY['Canon scié']=['sawed'];STY['Ithaca Stakeout']=['legs'];STY['Milkor MGL']=['m79'];
 function paintWeapon(wp){
   if(wp.hands){for(let h=0;h<2;h++){ctx.save();ctx.translate(0,h?26:-24);ctx.scale(.85,.85);paintWeapon(WEAPONS[wp.hi[h]]);ctx.restore()}return}

@@ -677,6 +677,8 @@ function draw(){
   ctx.globalAlpha=1;drawBonusPlayer();
   // balles
   for(const b of bullets){
+    if(b.deer){drawDeer(b);continue}
+    if(b.gift){ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.rot||0);ctx.fillStyle=b.col;ctx.fillRect(-6,-6,12,12);ctx.fillStyle='#ffd45a';ctx.fillRect(-1.6,-6,3.2,12);ctx.fillRect(-6,-1.6,12,3.2);ctx.beginPath();ctx.arc(-2.5,-7.5,2.6,0,7);ctx.arc(2.5,-7.5,2.6,0,7);ctx.fill();ctx.restore();continue}
     if(b.fire){const t=1-b.life/(b.l0||16);ctx.fillStyle='rgba(255,'+(160-t*110|0)+',40,'+(.85-t*.6)+')';ctx.beginPath();ctx.arc(b.x,b.y,4+t*10,0,7);ctx.fill()}
     else{
       ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.28;ctx.strokeStyle=b.col;ctx.lineWidth=b.size*4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-b.vx*.8,b.y-b.vy*.8);ctx.stroke();ctx.restore();   // halo lumineux
@@ -791,3 +793,17 @@ function draw(){
   if(state==='pause') drawPause(); else if(state==='trainpick') inMenuSpace(drawTrainPick);
   drawCursor();
 }
+
+// V0.88 : renne projeté par la Canne Lance-Rennes (nez rouge qui clignote)
+function drawDeer(b){
+  const a=Math.atan2(b.vy,b.vx),bl=Math.sin(tick*.45)>0,run=Math.sin(tick*.6);
+  ctx.save();ctx.translate(b.x,b.y);ctx.rotate(a);if(b.vx<0) ctx.scale(1,-1);
+  ctx.strokeStyle='#5a3a1e';ctx.lineWidth=2.4;ctx.lineCap='round';
+  for(const[lx,ph] of[[-9,0],[-5,2],[6,1],[10,3]]){const sw=Math.sin(tick*.6+ph)*5;ctx.beginPath();ctx.moveTo(lx,3);ctx.lineTo(lx+sw,10)  ;ctx.stroke()}
+  ctx.fillStyle='#9a6a3a';ctx.beginPath();ctx.ellipse(0,0,13,6.5,0,0,7);ctx.fill();ctx.fillStyle='#e8d8b8';ctx.beginPath();ctx.ellipse(-1,2.5,9,3,0,0,7);ctx.fill();
+  ctx.fillStyle='#9a6a3a';ctx.beginPath();ctx.moveTo(8,-3);ctx.lineTo(14,-9);ctx.lineTo(19,-7);ctx.lineTo(16,-1);ctx.closePath();ctx.fill();   // cou et tête
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(15.5,-7.4,1.5,0,7);ctx.fill();ctx.fillStyle='#000';ctx.beginPath();ctx.arc(16,-7.4,.7,0,7);ctx.fill();
+  ctx.strokeStyle='#d8c8a0';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(14,-9);ctx.lineTo(12,-15);ctx.moveTo(13,-12);ctx.lineTo(16,-14);ctx.moveTo(15,-9);ctx.lineTo(18,-15);ctx.moveTo(17,-12);ctx.lineTo(20,-13);ctx.stroke();   // bois
+  ctx.fillStyle=bl?'#ff2020':'#6a1a1a';ctx.beginPath();ctx.arc(20,-5.2,2.6,0,7);ctx.fill();
+  if(bl){ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(20,-5,1,20,-5,16);g.addColorStop(0,'rgba(255,60,60,.9)');g.addColorStop(1,'rgba(255,60,60,0)');ctx.fillStyle=g;ctx.fillRect(4,-21,32,32)}
+  ctx.restore()}

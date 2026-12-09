@@ -86,7 +86,10 @@ const power=w=>w.melee?w.dmg*1000/w.rate*(1+w.reach/200)*.45
 // V0.87 : arme EXCLUSIVE du skin Gardien de Noël (calendrier de l'Avent) : jamais en boutique, elle s'obtient avec le skin ; ses éclats de glace ralentissent les zombies
 G('SPÉCIAL','Sceptre de Givre','frost',22,125,.015,26,3,1,{col:'#aee9ff',size:3,ice:true,excl:true});
 {const fw=WEAPONS[WEAPONS.length-1];fw.lvl=1;fw.cost=0;fw.pal=PALS[0]}
-WEAPONS.forEach(w=>{w.hs=w.hands?.45:w.oneHand?.5:w.melee?.55:({pistol:.5,revolver:.5,deagle:.5,nailgun:.5,smg:.42,barrett:.34,launcher:.34,minigun:.36,crossbow:.4,bow:.42,flamer:.38}[w.kind]||.4)});
+// V0.88 : arme EXCLUSIVE du 26 décembre (calendrier) : une seule munition, tombe rarement du ciel ; le renne explose au contact et lance 2 cadeaux qui explosent aussi
+G('SPÉCIAL','Canne Lance-Rennes','cane',150,1300,.01,11,1,0,{col:'#ff3030',size:5,aoe:115,deer:true,rare:true,excl:true});
+{const cw=WEAPONS[WEAPONS.length-1];cw.lvl=25;cw.cost=0;cw.pal=PALS[0]}
+WEAPONS.forEach(w=>{w.hs=w.hands?.45:w.oneHand?.5:w.melee?.55:({pistol:.5,revolver:.5,deagle:.5,nailgun:.5,smg:.42,barrett:.34,launcher:.34,cane:.36,minigun:.36,crossbow:.4,bow:.42,flamer:.38}[w.kind]||.4)});
 const MENU_GUN=WEAPONS.findIndex(w=>w.name==='AK-47');
 const menuP={x:0,y:0,face:1,aim:0,w:MENU_GUN,melee:MENU_GUN,cd:0,swing:0,step:0,muz0:0,muz1:0,hand:0,hp:1,maxhp:1,hurtCd:0,gun:null};   // soldat de décor des menus : JAMAIS le vrai joueur (sinon l'arme en main changeait en pleine partie)
 const ZTYPES = {

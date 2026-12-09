@@ -26,7 +26,7 @@ const ACG=(()=>{
       for(const k in (s.boost||{})){const b=BDEF[k];if(!b||s.boost[k]<0||s.boost[k]>bMax(b)) bad.push('boost '+k)}
       for(const m in (s.mapWaves||{})) for(const d in s.mapWaves[m]) if(s.mapWaves[m][d]>1000) bad.push('manches');
       if(s.daily&&s.daily.last>Date.now()+3e5) bad.push('horloge du tirage');
-      if(s.adv){for(const k in (s.adv.o||{})) if(!(k>=1&&k<=25)) bad.push('calendrier de l\'Avent');if(s.adv.seen>Date.now()+864e5*2) bad.push('horloge du calendrier')}
+      if(s.adv){for(const k in (s.adv.o||{})) if(!(k>=1&&k<=32)) bad.push('calendrier de l\'Avent');if(s.adv.seen>Date.now()+864e5*2) bad.push('horloge du calendrier')}
     }catch(e){bad.push('structure')}
     return bad;
   };
