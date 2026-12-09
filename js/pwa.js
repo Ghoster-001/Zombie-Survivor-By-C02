@@ -6,7 +6,7 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();PWA.defer=e
 window.addEventListener('appinstalled',()=>{PWA.defer=null;PWA.installed=true;try{flash('JEU INSTALLÉ : il marche aussi hors ligne')}catch(e){}});
 function pwaInstall(){
   if(PWA.defer){const d=PWA.defer;PWA.defer=null;try{d.prompt();d.userChoice.then(()=>{uiDirty=true})}catch(e){}return}
-  iosHintT=iosHintT>0?0:700;                                              // pas d'invite automatique (iPhone, Firefox, Safari…) : on affiche l'aide
+  iosHintT=iosHintT>0?0:900;                                              // pas d'invite automatique (iPhone, Firefox, Safari…) : on affiche l'aide
 }
 (function(){
   if(!('serviceWorker' in navigator)||!/^https?:$/.test(location.protocol)) return;
