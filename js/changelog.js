@@ -1,6 +1,9 @@
 // ===== V0.90 : journal des versions + page « NOUVEAUTÉS » (affichée à la première ouverture après une mise à jour, automatique ou manuelle) =====
 // À CHAQUE VERSION : ajouter une entrée EN TÊTE de CHANGES (la page lit ce tableau ; docs/releases/vX.XX.md reste le texte de la release GitHub).
 const CHANGES=[
+ {v:'0.94',t:'Applications Windows et Android + bouton Avent',l:[
+  'Installateur Windows (.exe) et application Android (APK) à télécharger sur la page des releases GitHub : le jeu est embarqué, il marche hors ligne.',
+  'Nouveau bouton du calendrier de l\'Avent : un petit calendrier-cadeau rouge et or, avec guirlande qui clignote et mini-cases qui s\'allument selon ta progression.']},
  {v:'0.93',t:'Anti-triche 1.3 et petits boutons du menu',l:[
   'Nouveau menu : cinq petits boutons en bas à droite (nouveautés, mise à jour, langue en drapeau, plein écran, quitter). Le nom s\'affiche au survol.',
   'Anti-triche C02 v1.3 : contrôle du calendrier (une case ne s\'ouvre pas avant son jour), du skin et des armes exclusives, protection des fonctions et des données de l\'Avent.',

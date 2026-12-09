@@ -1,0 +1,96 @@
+# Compile l'installateur Windows (.exe) et l'APK Android à chaque release publiée, puis les ajoute à la release.
+# Lancement : automatique à la publication d'une release (bash tools/release.sh vX.XX), ou à la main : onglet Actions > "Apps (APK + EXE)" > Run workflow.
+name: Apps (APK + EXE)
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release à compléter (ex. v0.94)"
+        required: true
+permissions:
+  contents: write
+env:
+  TAG: ${{ github.event.release.tag_name || inputs.tag }}
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ env.TAG }}" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Installateur .exe (Electron + NSIS)
+        shell: bash
+        run: |
+          VER=$(grep -oE "GAME_VERSION='[0-9.]+'" index.html | grep -oE "[0-9.]+")
+          mkdir -p desktop/app desktop/build
+          cp -r index.html sw.js js assets desktop/app/
+          cp assets/icon-512.png desktop/build/icon.png
+          cd desktop
+          npm version "${VER}.0" --no-git-tag-version --allow-same-version
+          npm install --no-audit --no-fund
+          npx electron-builder --win --publish never
+          mkdir -p ../out
+          cp dist/*.exe "../out/The-Infected-Grounds-Setup-${VER}.exe"
+      - uses: actions/upload-artifact@v4
+        with: { name: windows, path: out/*.exe }
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ env.TAG }}" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - name: APK (Capacitor)
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          VER=$(grep -oE "GAME_VERSION='[0-9.]+'" index.html | grep -oE "[0-9.]+")
+          CODE=$(echo "$VER" | awk -F. '{printf "%d", $1*10000+$2}')
+          cd mobile
+          mkdir -p www && cp -r ../index.html ../sw.js ../js ../assets www/
+          npm install --no-audit --no-fund
+          npx cap add android
+          npx cap sync android
+          A=android/app
+          sed -i 's/<activity /<activity android:screenOrientation="sensorLandscape" /' $A/src/main/AndroidManifest.xml
+          sed -i 's|<style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">|&<item name="android:windowFullscreen">true</item><item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>|' $A/src/main/res/values/styles.xml
+          sed -i "s/versionCode 1/versionCode $CODE/; s/versionName \"1.0\"/versionName \"$VER\"/" $A/build.gradle
+          rm -rf $A/src/main/res/mipmap-anydpi-v26
+          for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+            n=${d%%:*}; s=${d##*:}
+            for f in ic_launcher ic_launcher_round ic_launcher_foreground; do convert ../assets/icon-512.png -resize ${s}x${s} $A/src/main/res/mipmap-$n/$f.png; done
+          done
+          (cd android && ./gradlew assembleRelease -x lintVitalRelease --no-daemon)
+          BT=$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)
+          UNSIGNED=$(ls $A/build/outputs/apk/release/*.apk | head -1)
+          "$ANDROID_HOME/build-tools/$BT/zipalign" -p -f 4 "$UNSIGNED" aligned.apk
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > ks.jks; ALIAS="$KS_ALIAS"; PASS="$KS_PASS"
+          else
+            echo "Pas de clé de signature enregistrée : clé temporaire (l'APK s'installe, mais une mise à jour demandera de désinstaller l'ancienne version)"
+            ALIAS=c02; PASS=c02-temp-key
+            keytool -genkeypair -keystore ks.jks -alias $ALIAS -keyalg RSA -keysize 2048 -validity 10000 -storepass $PASS -keypass $PASS -dname "CN=C02 Team"
+          fi
+          mkdir -p ../out
+          "$ANDROID_HOME/build-tools/$BT/apksigner" sign --ks ks.jks --ks-key-alias "$ALIAS" --ks-pass "pass:$PASS" --key-pass "pass:$PASS" --out "../out/The-Infected-Grounds-$VER.apk" aligned.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: android, path: out/*.apk }
+
+  publish:
+    needs: [windows, android]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: dl, merge-multiple: true }
+      - name: Ajout à la release
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh release upload "$TAG" dl/* --clobber --repo "$GITHUB_REPOSITORY"

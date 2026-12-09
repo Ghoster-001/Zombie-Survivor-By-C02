@@ -1,0 +1,25 @@
+{
+  "name": "the-infected-grounds",
+  "productName": "The Infected Grounds",
+  "version": "0.0.0",
+  "description": "The Infected Grounds: Zombies Siege (C02 Team)",
+  "author": "C02 Team",
+  "main": "main.js",
+  "private": true,
+  "build": {
+    "appId": "com.c02team.infectedgrounds",
+    "productName": "The Infected Grounds",
+    "files": ["main.js", "app/**/*"],
+    "directories": { "output": "dist", "buildResources": "build" },
+    "win": { "target": [{ "target": "nsis", "arch": ["x64"] }], "icon": "build/icon.png" },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "The Infected Grounds",
+      "artifactName": "The-Infected-Grounds-Setup-${version}.${ext}"
+    }
+  },
+  "devDependencies": { "electron": "^33.2.0", "electron-builder": "^25.1.8" }
+}

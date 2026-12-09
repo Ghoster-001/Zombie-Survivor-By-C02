@@ -135,8 +135,7 @@ function drawMenuBody(){
       ['OPTIONS',()=>{optFrom='menu';state='options'},'jeu · son · graphismes · touches · crédits']];
      it.forEach(([lab,act,sub],k)=>btn(menuRects,60,246+k*50,290,44,lab,{act,size:19,sub}))}
     if(advVisible()){const ax=W-220,ay=206,t=advDate(),ph=advPhase(t),n=advCount();
-     btn(menuRects,ax,ay,180,52,'AVENT',{act:()=>{ADV.msgT=0;state='advent'},size:18,sub:ph==='open'?'jour '+advIdx(t)+' · '+n+'/'+ADV_N+' cases':advSkinOwned()?'skin débloqué':'skin exclusif'});
-     if(advNotif()){const pu=1+.12*Math.sin(tick*.2);ctx.fillStyle='#e2542e';ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(ax+172,ay+6,10*pu,0,7);ctx.fill();ctx.stroke();ctx.fillStyle='#fff';ctx.font='700 14px '+FONT;ctx.textAlign='center';ctx.fillText('!',ax+172,ay+11);ctx.textAlign='left'}}
+     drawAdventBtn(ax,ay,180,62,ph,t,n);}
     {const cx=W-110,cy=122,r=42,ids=['heal','dmg','freeze','turret','mine','barricade','molotov','shield'],fr=freeReady(),hot=Math.hypot(mouse.x-cx,mouse.y-cy)<r+8;
      menuRects.push({x:cx-r-8,y:cy-r-8,w:2*r+16,h:2*r+34,act:()=>{wheelConf=false;wheelFrom='menu';state='wheel'}});
      ctx.save();ctx.translate(cx,cy);if(hot||fr){ctx.shadowColor=fr?'#ffd45a':'#e2542e';ctx.shadowBlur=18}
@@ -150,7 +149,7 @@ function drawMenuBody(){
      if(fr){const pu=1+.12*Math.sin(tick*.15);ctx.fillStyle='#d62d2d';ctx.beginPath();ctx.arc(cx+r-4,cy-r+8,11*pu,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.font='900 15px '+FONT;ctx.fillText('!',cx+r-4,cy-r+13)}
      ctx.textAlign='left'}
     {const web=/^https?:$/.test(location.protocol),ios=IOS&&!CANFULL&&web&&!STANDALONE;       // le bouton INSTALLER est toujours là : il explique quoi faire selon le cas
-     btn(menuRects,W-220,270,180,46,STANDALONE?'INSTALLÉ':'INSTALLER',{act:pwaInstall,size:16,sub:STANDALONE?'hors ligne ✔':!web?'ouvre le lien web':PWA.defer?'hors ligne · tous appareils':'comment faire'});
+     btn(menuRects,W-220,280,180,46,STANDALONE?'INSTALLÉ':'INSTALLER',{act:pwaInstall,size:16,sub:STANDALONE?'hors ligne ✔':!web?'ouvre le lien web':PWA.defer?'hors ligne · tous appareils':'comment faire'});
      if(iosHintT>0&&!ios){iosHintT--;const bx=W-690,by=H-300,bw=440,bh=150,L=STANDALONE?['Le jeu est déjà installé.','Il fonctionne hors ligne.','','Mises à jour : bouton MISE À JOUR.']:!web?['Ouvre le jeu depuis son adresse web :','ghoster-001.github.io/Zombie-Survivor-By-C02','puis touche INSTALLER.','(impossible depuis un fichier local)']:IOS?['1. Safari : touche le bouton Partager','2. « Sur l\'écran d\'accueil »','3. Ouvre le jeu depuis l\'icône','Il marche ensuite hors ligne.']:['Chrome / Edge : icône « Installer » dans la barre d\'adresse','Android : menu ⋮ › « Installer l\'application »','Safari Mac : Fichier › « Ajouter au Dock »','Le jeu marche ensuite hors ligne.'];
        panel(bx,by,bw,bh,{norivets:true,edge:'#ffd45a'});ctx.textAlign='left';ctx.fillStyle='#ffd45a';ctx.font='700 16px '+FONT;ctx.fillText(STANDALONE?'JEU INSTALLÉ':'INSTALLER LE JEU (HORS LIGNE)',bx+14,by+26,bw-28);
        ctx.fillStyle='#e9e1d0';ctx.font='500 14px '+FONT;L.forEach((t,k)=>ctx.fillText(t,bx+14,by+52+k*23,bw-28))}}

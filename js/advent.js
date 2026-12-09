@@ -169,3 +169,30 @@ function drawAdvent(){
     ctx.fillStyle='#8a8178';ctx.font='500 14px '+FONT;ctx.fillText('Touche l\'écran pour continuer',W/2,by+bh-18);
     ctx.restore();ctx.textAlign='left'}
 }
+
+// ----- V0.94 : bouton du menu : petit calendrier-cadeau (rouge et or, ruban, guirlande qui clignote, mini-cases qui s'allument selon ta progression) -----
+function drawAdventBtn(x,y,w,h,ph,t,n){
+  const hot=mouse.x>=x&&mouse.x<=x+w&&mouse.y>=y&&mouse.y<=y+h,note=advNotif(),pu=.5+.5*Math.sin(tick*.1);
+  menuRects.push({x,y,w,h,act:()=>{ADV.msgT=0;state='advent'}});
+  ctx.save();
+  if(hot||note){ctx.shadowColor=note?'rgba(255,212,90,'+(.5+.4*pu).toFixed(2)+')':'rgba(255,120,80,.7)';ctx.shadowBlur=hot?22:14}
+  const g=ctx.createLinearGradient(0,y,0,y+h);g.addColorStop(0,hot?'#b3262b':'#8f1d22');g.addColorStop(1,hot?'#5a0f13':'#430c10');
+  ctx.fillStyle=g;ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,8):ctx.rect(x,y,w,h);ctx.fill();ctx.shadowBlur=0;
+  ctx.lineWidth=2.5;ctx.strokeStyle=hot||note?'#ffd45a':'#d6a63a';ctx.stroke();
+  ctx.clip();                                                            // tout le reste reste dans le cadre arrondi
+  // ruban doré vertical (à gauche) et bande de lumière qui passe
+  ctx.fillStyle='#e0b030';ctx.fillRect(x+10,y,12,h);ctx.fillStyle='rgba(255,255,255,.28)';ctx.fillRect(x+10,y,4,h);
+  const sh=((tick*1.2)%(w*2.4))-w*.7;ctx.save();ctx.globalCompositeOperation='lighter';const lg=ctx.createLinearGradient(x+sh,0,x+sh+46,0);lg.addColorStop(0,'rgba(255,255,255,0)');lg.addColorStop(.5,'rgba(255,240,200,'+(hot?.32:.16)+')');lg.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=lg;ctx.fillRect(x,y,w,h);ctx.restore();
+  // guirlande d'ampoules en haut
+  for(let k=0;k<9;k++){const bx=x+16+k*(w-32)/8,on=((tick>>4)+k)%3,col=['#ff4a4a','#ffd45a','#5ad06a'][k%3];ctx.fillStyle=on===0?col:shade(col,-.55);ctx.beginPath();ctx.arc(bx,y+6+(k%2?2:0),2.6,0,7);ctx.fill()}
+  // mini-cases : 8 petites portes, allumées quand tu en as ouvert
+  const nOpen=Math.min(8,Math.ceil(n/(ADV_N/8)));
+  for(let k=0;k<8;k++){const mx=x+30+(k%4)*13,my=y+17+Math.floor(k/4)*13;ctx.fillStyle=k<nOpen?'#ffd45a':'rgba(0,0,0,.35)';ctx.fillRect(mx,my,10,10);ctx.strokeStyle=k<nOpen?'#fff3b8':'rgba(255,255,255,.2)';ctx.lineWidth=1;ctx.strokeRect(mx+.5,my+.5,9,9);
+    if(k<nOpen){ctx.fillStyle='#8f1d22';ctx.fillRect(mx+4,my+1,2,8);ctx.fillRect(mx+1,my+4,8,2)}}
+  ctx.restore();
+  // textes
+  ctx.textAlign='left';ctx.fillStyle='#000';ctx.font='400 20px '+TITLE;ctx.fillText('L\'AVENT',x+95,y+31);ctx.fillStyle='#fff3d6';ctx.fillText('L\'AVENT',x+94,y+30);
+  ctx.fillStyle='#ffd45a';ctx.font='700 13px '+FONT;
+  ctx.fillText(ph==='open'?'jour '+advIdx(t)+' · '+n+'/'+ADV_N:advSkinOwned()?'skin débloqué':'skin exclusif',x+94,y+50,w-100);
+  if(note){const p2=1+.14*Math.sin(tick*.2);ctx.fillStyle='#e2542e';ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x+w-6,y+4,10*p2,0,7);ctx.fill();ctx.stroke();ctx.fillStyle='#fff';ctx.font='900 14px '+FONT;ctx.textAlign='center';ctx.fillText('!',x+w-6,y+9);ctx.textAlign='left'}
+}

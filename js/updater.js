@@ -29,6 +29,7 @@ async function updCheck(manual){
 function updApply(){
   if(UPD.status!=='avail') return;
   persist();                                                              // la progression est enregistrée avant de changer de version
+  if(NATIVE){flash('Télécharge la nouvelle version sur la page des releases');try{window.open('https://github.com/Ghoster-001/Zombie-Survivor-By-C02/releases/latest','_blank')}catch(e){}return}   // application : le jeu est dans l'APK / le .exe
   if(UPD.same){
     flash('Installation de la mise à jour…');
     try{if(window.caches&&caches.keys) caches.keys().then(k=>k.forEach(n=>caches.delete(n)))}catch(e){}

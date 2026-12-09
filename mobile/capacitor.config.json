@@ -1,0 +1,7 @@
+{
+  "appId": "com.c02team.infectedgrounds",
+  "appName": "The Infected Grounds",
+  "webDir": "www",
+  "server": { "androidScheme": "https" },
+  "android": { "allowMixedContent": false }
+}
