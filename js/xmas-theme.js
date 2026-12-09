@@ -132,15 +132,11 @@ function drawMenuBody(){
     {const it=[['JOUER',()=>{mapTrain=false;training=false;NM.on=false;state='playhub'},'solo · multijoueur · nightmare · entraînement · arsenal'],
       ['PERSONNALISATION',()=>state='custom','skins · zombies jouables · sapin'],
       ['BOUTIQUE',()=>state='shop','tenues et packs de fêtes'],
-      ['OPTIONS',()=>{optFrom='menu';state='options'},'jeu · son · graphismes · touches · crédits'],
-      ['QUITTER',()=>state='quit','']];
+      ['OPTIONS',()=>{optFrom='menu';state='options'},'jeu · son · graphismes · touches · crédits']];
      it.forEach(([lab,act,sub],k)=>btn(menuRects,60,246+k*50,290,44,lab,{act,size:19,sub}))}
     if(advVisible()){const ax=W-220,ay=206,t=advDate(),ph=advPhase(t),n=advCount();
      btn(menuRects,ax,ay,180,52,'AVENT',{act:()=>{ADV.msgT=0;state='advent'},size:18,sub:ph==='open'?'jour '+advIdx(t)+' · '+n+'/'+ADV_N+' cases':advSkinOwned()?'skin débloqué':'skin exclusif'});
      if(advNotif()){const pu=1+.12*Math.sin(tick*.2);ctx.fillStyle='#e2542e';ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(ax+172,ay+6,10*pu,0,7);ctx.fill();ctx.stroke();ctx.fillStyle='#fff';ctx.font='700 14px '+FONT;ctx.textAlign='center';ctx.fillText('!',ax+172,ay+11);ctx.textAlign='left'}}
-    {const li=langInfo(),x=W-210,y=H-104,w=170,h=36,hot=mouse.x>=x&&mouse.x<=x+w&&mouse.y>=y&&mouse.y<=y+h;menuRects.push({x,y,w,h,act:()=>state='lang'});
-     panel(x,y,w,h,{top:hot?'#4a2018':'#2d2723',bot:hot?'#2a100c':'#17120f',edge:hot?'#e2542e':'#4a3a2e',norivets:true});drawFlag(li.f,x+10,y+6,34,24);
-     ctx.fillStyle='#f2efe8';ctx.font='700 15px '+FONT;ctx.textAlign='left';ctx.fillText(li.n,x+54,y+24,w-62)}
     {const cx=W-110,cy=122,r=42,ids=['heal','dmg','freeze','turret','mine','barricade','molotov','shield'],fr=freeReady(),hot=Math.hypot(mouse.x-cx,mouse.y-cy)<r+8;
      menuRects.push({x:cx-r-8,y:cy-r-8,w:2*r+16,h:2*r+34,act:()=>{wheelConf=false;wheelFrom='menu';state='wheel'}});
      ctx.save();ctx.translate(cx,cy);if(hot||fr){ctx.shadowColor=fr?'#ffd45a':'#e2542e';ctx.shadowBlur=18}
@@ -153,20 +149,17 @@ function drawMenuBody(){
      ctx.textAlign='center';ctx.font='700 17px '+FONT;ctx.fillStyle=hot?'#fff':'#f2efe8';ctx.fillText('TIRAGE',cx,cy+r+24);
      if(fr){const pu=1+.12*Math.sin(tick*.15);ctx.fillStyle='#d62d2d';ctx.beginPath();ctx.arc(cx+r-4,cy-r+8,11*pu,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.font='900 15px '+FONT;ctx.fillText('!',cx+r-4,cy-r+13)}
      ctx.textAlign='left'}
-    btn(menuRects,W-220,270,180,46,'NOUVEAUTÉS',{act:()=>wnOpen(''),size:16,sub:'V'+GAME_VERSION+(PWA.ready?' · hors ligne ✔':'')});
     {const web=/^https?:$/.test(location.protocol),ios=IOS&&!CANFULL&&web&&!STANDALONE;       // le bouton INSTALLER est toujours là : il explique quoi faire selon le cas
-     btn(menuRects,W-220,324,180,46,STANDALONE?'INSTALLÉ':'INSTALLER',{act:pwaInstall,size:16,sub:STANDALONE?'hors ligne ✔':!web?'ouvre le lien web':PWA.defer?'hors ligne · tous appareils':'comment faire'});
+     btn(menuRects,W-220,270,180,46,STANDALONE?'INSTALLÉ':'INSTALLER',{act:pwaInstall,size:16,sub:STANDALONE?'hors ligne ✔':!web?'ouvre le lien web':PWA.defer?'hors ligne · tous appareils':'comment faire'});
      if(iosHintT>0&&!ios){iosHintT--;const bx=W-690,by=H-300,bw=440,bh=150,L=STANDALONE?['Le jeu est déjà installé.','Il fonctionne hors ligne.','','Mises à jour : bouton MISE À JOUR.']:!web?['Ouvre le jeu depuis son adresse web :','ghoster-001.github.io/Zombie-Survivor-By-C02','puis touche INSTALLER.','(impossible depuis un fichier local)']:IOS?['1. Safari : touche le bouton Partager','2. « Sur l\'écran d\'accueil »','3. Ouvre le jeu depuis l\'icône','Il marche ensuite hors ligne.']:['Chrome / Edge : icône « Installer » dans la barre d\'adresse','Android : menu ⋮ › « Installer l\'application »','Safari Mac : Fichier › « Ajouter au Dock »','Le jeu marche ensuite hors ligne.'];
        panel(bx,by,bw,bh,{norivets:true,edge:'#ffd45a'});ctx.textAlign='left';ctx.fillStyle='#ffd45a';ctx.font='700 16px '+FONT;ctx.fillText(STANDALONE?'JEU INSTALLÉ':'INSTALLER LE JEU (HORS LIGNE)',bx+14,by+26,bw-28);
        ctx.fillStyle='#e9e1d0';ctx.font='500 14px '+FONT;L.forEach((t,k)=>ctx.fillText(t,bx+14,by+52+k*23,bw-28))}}
     {const u=UPD,lab=u.status==='avail'?'INSTALLER V'+u.latest:u.status==='check'?'RECHERCHE…':'MISE À JOUR',
        sub=u.status==='avail'?'nouvelle version !':u.status==='ok'?'à jour ✔ V'+GAME_VERSION:u.status==='err'?(u.msg||'impossible'):u.status==='check'?'patiente…':'rechercher';
-     btn(menuRects,W-220,H-158,180,46,lab,{act:()=>u.status==='avail'?updApply():updCheck(true),size:16,sub,dim:u.status==='check'});
-     if(u.status==='avail'){const bx=385,by=H-52,bw=340,pu=.6+.4*Math.sin(tick*.12);panel(bx,by,bw,40,{norivets:true,edge:'#ffd45a'});menuRects.push({x:bx,y:by,w:bw,h:40,act:updApply});
+     if(u.status==='avail'){const bx=300,by=H-52,bw=340,pu=.6+.4*Math.sin(tick*.12);panel(bx,by,bw,40,{norivets:true,edge:'#ffd45a'});menuRects.push({x:bx,y:by,w:bw,h:40,act:updApply});
        ctx.textAlign='center';ctx.fillStyle='rgba(255,212,90,'+(.75+.25*pu)+')';ctx.font='700 14px '+FONT;ctx.fillText('● MISE À JOUR V'+u.latest+'  ·  CLIQUER POUR INSTALLER',bx+bw/2,by+25,bw-16);ctx.textAlign='left'}}
-    if(CANFULL) btn(menuRects,W-220,H-60,180,38,tr('Plein écran  ({0})',kn('full')).toUpperCase(),{act:toggleFull,size:15});
-    else if(IOS&&!STANDALONE){
-      btn(menuRects,W-250,H-60,210,38,tr('Plein écran : accueil').toUpperCase(),{act:()=>{iosHintT=iosHintT>0?0:600},size:14});
+    menuIcons();
+    if(IOS&&!CANFULL&&!STANDALONE){
       if(iosHintT>0){iosHintT--;const bx=W-430,by=H-190,bw=390,bh=120;panel(bx,by,bw,bh,{norivets:true,edge:'#ffd45a'});ctx.textAlign='left';ctx.fillStyle='#ffd45a';ctx.font='700 16px '+FONT;ctx.fillText(tr('JOUER EN PLEIN ÉCRAN SUR IPHONE'),bx+14,by+26,bw-28);
         ctx.fillStyle='#e9e1d0';ctx.font='500 14px '+FONT;['1. Safari : touche le bouton Partager','2. « Sur l\'écran d\'accueil »','3. Ouvre le jeu depuis l\'icône : plein écran','et la progression n\'est plus effacée.'].forEach((t,k)=>ctx.fillText(tr(t),bx+14,by+48+k*19,bw-28))}
     }
@@ -253,4 +246,30 @@ function drawMenuBody(){
   hazard(0,H-8,W,8);
   ctx.fillStyle='#8a8178';ctx.font='500 15px '+FONT;
   ctx.fillText('V'+GAME_VERSION+'   ·   '+ACG.NAME+' v'+ACG.VER,70,H-8);
+}
+
+// ----- V0.93 : petits boutons ronds en bas à droite (icônes seules ; le nom apparaît au survol) : nouveautés · mise à jour · langue · plein écran · quitter -----
+function menuIcons(){
+  const u=UPD,li=langInfo(),S=42,G=8,y=H-S-14,items=[
+    {k:'news',tip:'Nouveautés',act:()=>wnOpen('')},
+    {k:'upd',tip:u.status==='avail'?'Installer V'+u.latest:u.status==='check'?'Recherche…':u.status==='ok'?'À jour · V'+GAME_VERSION:u.status==='err'?'Mise à jour : '+(u.msg||'impossible'):'Rechercher une mise à jour',act:()=>u.status==='avail'?updApply():updCheck(true)},
+    {k:'lang',tip:'Langue : '+li.n,act:()=>state='lang'},
+    {k:'full',tip:CANFULL?'Plein écran ('+kn('full')+')':IOS&&!STANDALONE?'Plein écran : écran d\'accueil':'Plein écran',act:CANFULL?toggleFull:()=>{iosHintT=iosHintT>0?0:600}},
+    {k:'quit',tip:'Quitter',act:()=>state='quit'}];
+  let x=W-40-items.length*S-(items.length-1)*G,tipI=null;
+  items.forEach(it=>{
+    const hot=mouse.x>=x&&mouse.x<=x+S&&mouse.y>=y&&mouse.y<=y+S;if(hot) tipI={it,x};
+    menuRects.push({x,y,w:S,h:S,act:it.act});
+    panel(x,y,S,S,{top:hot?'#4a2018':'#2d2723',bot:hot?'#2a100c':'#17120f',edge:hot?'#e2542e':it.k==='quit'?'#7a2c1c':'#4a3a2e',norivets:true});
+    const cx=x+S/2,cy=y+S/2;ctx.save();ctx.strokeStyle=hot?'#fff':'#e9e1d0';ctx.fillStyle=ctx.strokeStyle;ctx.lineWidth=2.4;ctx.lineCap='round';ctx.lineJoin='round';
+    if(it.k==='news'){ctx.strokeRect(cx-9,cy-11,18,22);ctx.beginPath();ctx.moveTo(cx-5,cy-5);ctx.lineTo(cx+5,cy-5);ctx.moveTo(cx-5,cy);ctx.lineTo(cx+5,cy);ctx.moveTo(cx-5,cy+5);ctx.lineTo(cx+2,cy+5);ctx.stroke()}
+    else if(it.k==='upd'){ctx.translate(cx,cy);if(u.status==='check') ctx.rotate(tick*.12);ctx.beginPath();ctx.arc(0,0,10,-.6,Math.PI*1.45);ctx.stroke();ctx.beginPath();ctx.moveTo(8,-12);ctx.lineTo(10.5,-5);ctx.lineTo(3,-6);ctx.closePath();ctx.fill()}
+    else if(it.k==='lang'){drawFlag(li.f,x+(S-30)/2,y+(S-22)/2,30,22)}
+    else if(it.k==='full'){for(const[sx,sy] of[[-1,-1],[1,-1],[1,1],[-1,1]]){ctx.beginPath();ctx.moveTo(cx+sx*10,cy+sy*4);ctx.lineTo(cx+sx*10,cy+sy*10);ctx.lineTo(cx+sx*4,cy+sy*10);ctx.stroke()}}
+    else{ctx.beginPath();ctx.arc(cx,cy+1,9,-Math.PI*.3,Math.PI*1.3);ctx.stroke();ctx.beginPath();ctx.moveTo(cx,cy-12);ctx.lineTo(cx,cy);ctx.stroke()}
+    ctx.restore();
+    if(it.k==='upd'&&u.status==='avail'){const pu=1+.15*Math.sin(tick*.2);ctx.fillStyle='#e2542e';ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x+S-5,y+5,6*pu,0,7);ctx.fill();ctx.stroke()}
+    if(it.k==='news'&&save.seenNews!==GAME_VERSION){ctx.fillStyle='#e2542e';ctx.beginPath();ctx.arc(x+S-6,y+6,4.5,0,7);ctx.fill()}
+    x+=S+G});
+  if(tipI){ctx.font='700 14px '+FONT;const t=tr(tipI.it.tip),tw=ctx.measureText(t).width+20,tx=Math.min(W-12-tw,Math.max(12,tipI.x+S/2-tw/2)),ty=y-34;panel(tx,ty,tw,28,{norivets:true,edge:'#e0a526'});ctx.fillStyle='#f2efe8';ctx.textAlign='left';ctx.fillText(t,tx+10,ty+19)}
 }

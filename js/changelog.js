@@ -1,6 +1,10 @@
 // ===== V0.90 : journal des versions + page « NOUVEAUTÉS » (affichée à la première ouverture après une mise à jour, automatique ou manuelle) =====
 // À CHAQUE VERSION : ajouter une entrée EN TÊTE de CHANGES (la page lit ce tableau ; docs/releases/vX.XX.md reste le texte de la release GitHub).
 const CHANGES=[
+ {v:'0.93',t:'Anti-triche 1.3 et petits boutons du menu',l:[
+  'Nouveau menu : cinq petits boutons en bas à droite (nouveautés, mise à jour, langue en drapeau, plein écran, quitter). Le nom s\'affiche au survol.',
+  'Anti-triche C02 v1.3 : contrôle du calendrier (une case ne s\'ouvre pas avant son jour), du skin et des armes exclusives, protection des fonctions et des données de l\'Avent.',
+  'Le coffre de sauvegarde ne prend plus de retard quand on enregistre plusieurs fois de suite (évite de perdre la dernière case ouverte si on quitte vite).']},
  {v:'0.92',t:'Bouton INSTALLER toujours visible',l:[
   'Le bouton INSTALLER est maintenant toujours dans le menu : il explique quoi faire selon ton appareil, et indique « INSTALLÉ » une fois le jeu installé.',
   'Ouvert depuis un fichier local, il te dit d\'ouvrir le jeu depuis son adresse web (l\'installation et le hors ligne en ont besoin).']},
@@ -30,6 +34,7 @@ const WN={page:0,list:[],from:'',to:''};
 function wnOpen(from){                                                    // from : ancienne version (affiche tout ce qui est plus récent) ; vide : les dernières nouveautés
   const L=from?CHANGES.filter(c=>verCmp(c.v,from)>0&&verCmp(c.v,GAME_VERSION)<=0):CHANGES.slice(0,4);
   if(!L.length) return false;
+  save.seenNews=GAME_VERSION;try{persist()}catch(e){}
   WN.list=L.slice(0,6);WN.page=0;WN.from=from||'';WN.to=GAME_VERSION;state='whatsnew';return true;
 }
 function wnWrap(txt,w){const out=[];let line='';for(const word of txt.split(' ')){const t=line?line+' '+word:word;if(ctx.measureText(t).width>w&&line){out.push(line);line=word}else line=t}if(line) out.push(line);return out}

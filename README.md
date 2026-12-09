@@ -42,6 +42,7 @@ Ou télécharge le dépôt et ouvre `index.html` dans un navigateur moderne (le 
 Changer de version : `python3 tools/bump-version.py 0.78` (met à jour `GAME_VERSION` et le `?v=` des scripts pour éviter les fichiers périmés en cache).
 
 ## Contenu
+- **Anti-triche v1.3 et petits boutons (V0.93)** : calendrier, skin et armes exclusives contrôlés ; coffre sans retard ; nouveautés, mise à jour, langue, plein écran et quitter en petites icônes
 - **INSTALLER toujours visible (V0.92)** : explique la marche à suivre selon l'appareil (installé, fichier local, iPhone, navigateur)
 - **Correctif écrans larges (V0.91)** : le toucher du calendrier de l'Avent était décalé sur iPhone, corrigé
 - **Hors ligne, installation, Nouveautés (V0.90)** : service worker (`sw.js`) pour jouer sans connexion, bouton INSTALLER (Chrome/Edge/Android, aide iPhone/Safari/Firefox), page « Nouveautés » à chaque mise à jour (journal dans `js/changelog.js` : ajouter une entrée à chaque version)

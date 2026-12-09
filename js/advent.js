@@ -80,7 +80,7 @@ function advOpen(day){
     if(!save.daily.pend&&ids.length){const id=ids[Math.floor(Math.random()*ids.length)];save.daily.pend={id,gold:true};txt='Boost doré du jour : '+id.toUpperCase()+' (niveau +2 à ta prochaine partie)'}
     else{save.bank+=300;txt='+$300 (un boost du jour attend déjà)'}
   }
-  save.adv.o[day]=t.d||1;save.adv.seen=Math.max(save.adv.seen|0,Date.now());
+  save.adv.o[day]=advIdx(t)||day;save.adv.seen=Math.max(save.adv.seen|0,Date.now());
   persist();sfx('buy');
   advPop('CASE '+day+' OUVERTE',advRName(r)+'  ·  '+txt);
 }

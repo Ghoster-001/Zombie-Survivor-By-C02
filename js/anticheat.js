@@ -1,6 +1,6 @@
 // ===== C02 Anti-Cheat : protège la progression et le multijoueur (dissuasion côté client, validation côté hôte) =====
 const ACG=(()=>{
-  const NAME='C02 Anti-Cheat',VER='1.2';
+  const NAME='C02 Anti-Cheat',VER='1.3';
   const SALT=String.fromCharCode(67,48,50,45,65,67,47,102,114,111,115,116,45,55,51,49,57,45,115,105,103);
   const h53=(str,seed)=>{let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
     h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return(4294967296*(2097151&h2)+(h1>>>0)).toString(36)};
@@ -26,7 +26,13 @@ const ACG=(()=>{
       for(const k in (s.boost||{})){const b=BDEF[k];if(!b||s.boost[k]<0||s.boost[k]>bMax(b)) bad.push('boost '+k)}
       for(const m in (s.mapWaves||{})) for(const d in s.mapWaves[m]) if(s.mapWaves[m][d]>1000) bad.push('manches');
       if(s.daily&&s.daily.last>Date.now()+3e5) bad.push('horloge du tirage');
-      if(s.adv){for(const k in (s.adv.o||{})) if(!(k>=1&&k<=32)) bad.push('calendrier de l\'Avent');if(s.adv.seen>Date.now()+864e5*2) bad.push('horloge du calendrier')}
+      if(s.adv){const o=s.adv.o||{};
+        for(const k in o){if(!(k>=1&&k<=32)) bad.push('calendrier de l\'Avent');else if(!(o[k]>=+k&&o[k]<=32)) bad.push('case ouverte trop tôt '+k)}   // une case ne s'ouvre jamais avant son jour (V1.3)
+        if(s.adv.seen>Date.now()+864e5*2) bad.push('horloge du calendrier');
+        const y=s.adv.y|0,c25=Object.keys(o).filter(k=>k<=25).length;
+        if(s.skinsOwned&&s.skinsOwned.noel26&&(y<2026||(y===2026&&c25<3))) bad.push('skin exclusif sans cases');            // le skin exige 3 cases du 1er au 25
+        if(s.own&&s.own['Canne Lance-Rennes']&&(y<2026||(y===2026&&!o[26]))) bad.push('arme exclusive sans case du 26');
+        if(s.own&&s.own['Sceptre de Givre']&&!(s.skinsOwned&&s.skinsOwned.noel26)) bad.push('arme exclusive sans skin')}
     }catch(e){bad.push('structure')}
     return bad;
   };
@@ -88,12 +94,12 @@ const ACG=(()=>{
   }
   // --- données du jeu : les caractéristiques des armes / zombies ne doivent pas être modifiées en mémoire ---
   let DH='';
-  const dataHash=()=>{try{return h53(WEAPONS.map(w=>w.name+w.dmg+'|'+w.rate+'|'+(w.pellets||1)+'|'+(w.pierce||0)+'|'+(w.range||w.reach||0)).join(';')+JSON.stringify(ZTYPES)+JSON.stringify(BOSSES.map(b=>[b.hp,b.dmg,b.sp])),21)}catch(e){return 'x'}};
+  const dataHash=()=>{try{return h53(WEAPONS.map(w=>w.name+w.dmg+'|'+w.rate+'|'+(w.pellets||1)+'|'+(w.pierce||0)+'|'+(w.range||w.reach||0)).join(';')+JSON.stringify(ZTYPES)+JSON.stringify(BOSSES.map(b=>[b.hp,b.dmg,b.sp]))+(typeof ADV_R!=='undefined'?JSON.stringify(ADV_R)+ADV_MIN+ADV_N:''),21)}catch(e){return 'x'}};
   function snapData(){DH=dataHash()}
   function dataCheck(){if(DH&&dataHash()!==DH&&st.data==='ok'){st.data='bad';st.cheat=true;st.rt='bad';st.runReason='données du jeu';st.mpBlock='Anti-triche : données du jeu modifiées';note('Caractéristiques des armes ou des zombies modifiées en mémoire')}}
   // --- intégrité du code : les fonctions sensibles ne doivent pas être remplacées ---
   const FN={};
-  function snapFns(){for(const n of['persist','addMoney','addXp','finishRun','endRun','applyBonus','pickCrate','buyWeapon','buyBoost','startSpin','fwShoot','fwFire','fwMeleeHit','fwSlash','fwHurt','fwDie','fwKill','fwUseBonus','fwApply','fwPickup','fwUpdate','fwmHurtP','fwmShootFor','fwmEliminate','fwmHostMsg','nmStart','nmInit','onKill','gainChar','useAmmo','dropBonus']){try{FN[n]=h53(window[n].toString(),9)}catch(e){}}}
+  function snapFns(){for(const n of['persist','addMoney','addXp','finishRun','endRun','applyBonus','pickCrate','buyWeapon','buyBoost','startSpin','fwShoot','fwFire','fwMeleeHit','fwSlash','fwHurt','fwDie','fwKill','fwUseBonus','fwApply','fwPickup','fwUpdate','fwmHurtP','fwmShootFor','fwmEliminate','fwmHostMsg','nmStart','nmInit','onKill','gainChar','useAmmo','dropBonus','advOpen','advClaimSkin','advCanOpen','advCaneRoll','advDate','advIdx','advStartGear','boom','explode','shoot','buyHp']){try{FN[n]=h53(window[n].toString(),9)}catch(e){}}}
   function codeCheck(){for(const n in FN){let h='';try{h=h53(window[n].toString(),9)}catch(e){}if(h!==FN[n]){if(st.code==='ok'){st.code='bad';st.mpBlock='Anti-triche : code du jeu modifié ('+n+')';st.cheat=true;st.runReason='code';st.rt='bad';note('Fonction modifiée : '+n)}}}}
   function clockCheck(){dataCheck();const d=Math.abs((Date.now()-T0)-(performance.now()-P0));if(d>45000&&st.clock!=='bad'){st.clock='bad';note('Horloge modifiée pendant la session')}}
   // --- multijoueur : jeton de profil (l'hôte le vérifie), reçus signés (l'invité les vérifie) ---

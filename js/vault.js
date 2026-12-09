@@ -3,7 +3,7 @@
 // compare, voit la différence et ANNULE la modification (la progression revient à celle du coffre). Limite : seul un serveur rendrait la triche impossible.
 var VAULT=(()=>{
   const ok=typeof indexedDB!=='undefined'&&typeof crypto!=='undefined'&&!!crypto.subtle&&typeof crypto.subtle.generateKey==='function';
-  let q=Promise.resolve(),halt=false;
+  let q=Promise.resolve(),halt=false,pend=null,sched=false;
   const idb=()=>new Promise((res,rej)=>{try{const r=indexedDB.open('zs_c02v',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error('blocked'))}catch(e){rej(e)}});
   const rq=r=>new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
   const put=(db,k,v)=>{const tx=db.transaction('s','readwrite');tx.objectStore('s').put(v,k);return new Promise((res,rej)=>{tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})};
@@ -19,7 +19,8 @@ var VAULT=(()=>{
   async function macOk(text,sig){try{const db=await idb();try{const k=await rq(db.transaction('s').objectStore('s').get('hkey'));if(!k) return false;return await crypto.subtle.verify('HMAC',k,unb64(sig),enc.encode(text))}finally{db.close()}}catch(e){return false}}
   const clone=o=>JSON.parse(JSON.stringify(o));
   return{ok,
-    seal(obj){if(!ok||halt) return Promise.resolve();const c=clone(obj);return q=q.then(()=>sealNow(c)).catch(()=>{})},
+    seal(obj){if(!ok||halt) return Promise.resolve();pend=clone(obj);                                    // V1.3 : les sauvegardes rapprochées sont fusionnées (seul le dernier état est scellé) : le coffre ne prend plus de retard
+      if(!sched){sched=true;q=q.then(()=>{sched=false;const c=pend;pend=null;return c?sealNow(c):0}).catch(()=>{})}return q},
     sealThen(obj,cb,imp){if(!ok){cb();return}halt=false;const c=clone(obj);q=q.then(()=>sealNow(c,imp)).catch(()=>{}).then(()=>cb())},
     clearThen(cb){if(!ok){cb();return}q=q.then(async()=>{try{const db=await idb();try{const tx=db.transaction('s','readwrite');tx.objectStore('s').clear();await new Promise(r=>tx.oncomplete=r)}finally{db.close()}}catch(e){}}).then(()=>cb())},
     mac:t=>ok?macNow(t).catch(()=>''):Promise.resolve(''),macOk:(t,s2)=>ok?macOk(t,s2):Promise.resolve(false),

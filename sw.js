@@ -1,5 +1,5 @@
 // The Infected Grounds : Service Worker (mode hors ligne). SW_VERSION est mis à jour par tools/bump-version.py : un octet de différence = nouvelle installation du cache.
-const SW_VERSION='0.92';
+const SW_VERSION='0.93';
 const CACHE='ig-'+SW_VERSION,FONTS='ig-fonts';
 const CORE=['./','index.html','assets/manifest.webmanifest','assets/icon-180.png','assets/icon-192.png','assets/icon-512.png','assets/logo.png'];
 const isIndex=u=>/\/(index\.html)?$/.test(u.pathname);
