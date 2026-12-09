@@ -65,10 +65,14 @@ jobs:
           sed -i 's|<style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">|&<item name="android:windowFullscreen">true</item><item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>|' $A/src/main/res/values/styles.xml
           sed -i "s/versionCode 1/versionCode $CODE/; s/versionName \"1.0\"/versionName \"$VER\"/" $A/build.gradle
           rm -rf $A/src/main/res/mipmap-anydpi-v26
-          for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
-            n=${d%%:*}; s=${d##*:}
-            for f in ic_launcher ic_launcher_round ic_launcher_foreground; do convert ../assets/icon-512.png -resize ${s}x${s} $A/src/main/res/mipmap-$n/$f.png; done
-          done
+          python3 -m pip install --quiet pillow
+          python3 - <<'PY'
+          from PIL import Image
+          im = Image.open('../assets/icon-512.png').convert('RGBA')
+          for n, s in (('mdpi', 48), ('hdpi', 72), ('xhdpi', 96), ('xxhdpi', 144), ('xxxhdpi', 192)):
+              for f in ('ic_launcher', 'ic_launcher_round', 'ic_launcher_foreground'):
+                  im.resize((s, s), Image.LANCZOS).save('android/app/src/main/res/mipmap-%s/%s.png' % (n, f))
+          PY
           (cd android && ./gradlew assembleRelease -x lintVitalRelease --no-daemon)
           BT=$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)
           UNSIGNED=$(ls $A/build/outputs/apk/release/*.apk | head -1)
